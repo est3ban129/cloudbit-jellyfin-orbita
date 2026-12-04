@@ -27,6 +27,9 @@
   isolation: isolate;
 }
 .cb-orbita *, .cb-orbita *::before, .cb-orbita *::after { box-sizing: border-box; }
+/* El tema Órbita deja aire encima de la primera fila de Inicio; con el
+   carrusel arriba ese aire es una franja negra bajo la cabecera. */
+.homePage #homeTab:has(> .cb-orbita) { padding-top: 0; }
 
 .cb-orbita__escena { position: absolute; inset: 0; }
 

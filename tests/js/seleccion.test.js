@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const S = require('../../Jellyfin.Plugin.CloudbitOrbita/web/seleccion.js');
+const S = require('../../Jellyfin.Plugin.CloudbitOrbita/Web/seleccion.js');
 const { duracion, quedan, edad, llegada, etiquetaSerie, elegir } = S;
 
 const F = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'beta.json'), 'utf8'));
@@ -100,7 +100,7 @@ test('diapositiva de episodio a medias: nombre de serie y subtítulo T·E', () =
   assert.equal(r.subtitulo, 'T3 · E1 — Ready or Not');
   assert.equal(r.idFicha, F.resume[0].Id);
   assert.equal(r.fondoDe, F.resume[0].ParentBackdropItemId);
-  assert.equal(r.logoDe, F.resume[0].ParentBackdropItemId.length ? F.resume[0].ParentLogoItemId : null);
+  assert.equal(r.logoDe, F.resume[0].ParentLogoItemId);
   assert.equal(r.etiqueta.texto, 'Sigue donde lo dejaste'); assert.equal(r.etiqueta.clase, 'marca');
   assert.equal(Math.round(r.progreso), 13); assert.equal(r.resto, 'Quedan 35 min');
   assert.deepEqual(r.reproducir, { modo: 'reanudar', id: F.resume[0].Id, ticks: 3123274800 });
@@ -131,4 +131,35 @@ test('diapositiva de temporada nueva y de serie', () => {
   assert.equal(r[1].nombre, sr.Name); assert.equal(r[1].idFicha, sr.Id); assert.equal(r[1].fondoDe, sr.Id);
   assert.equal(r[1].etiqueta.texto, 'Novedad'); assert.equal(r[1].reproducir, null);
   assert.ok(!r[1].chips.some((c) => /min|h$/.test(c)));
+});
+
+test('quedan: posición al final o pasada da null', () => {
+  assert.equal(quedan(100 * 6e8, 100 * 6e8), null); assert.equal(quedan(100 * 6e8, 120 * 6e8), null);
+});
+test('edad: 0 no es una edad', () => { assert.equal(edad('0'), null); assert.equal(edad('ES-0'), null); });
+test('fechas ausentes o inválidas no lanzan', () => {
+  assert.equal(llegada(undefined, AHORA), null); assert.equal(llegada('basura', AHORA), null);
+  const sinFecha = peli({ DateCreated: undefined }), mala = peli({ DateCreated: 'xx' });
+  const r = elegir({ aMedias: [], peliculas: [sinFecha, mala], series: [] }, AJ, AHORA);
+  assert.equal(r[0].etiqueta.texto, 'Novedad'); assert.equal(r[1].etiqueta.texto, 'Novedad');
+  assert.equal(etiquetaSerie({ nuevos: 1, temporadaNueva: null }, AHORA), 'Capítulo nuevo');
+  assert.equal(etiquetaSerie({ nuevos: 3, temporadaNueva: null, fecha: 'xx' }, AHORA), '3 capítulos nuevos');
+  const s = serie({ CbNovedad: { nuevos: 1, temporadaNueva: null } });
+  assert.equal(elegir({ aMedias: [], peliculas: [], series: [s] }, AJ, AHORA)[0].etiqueta.texto, 'Capítulo nuevo');
+});
+test('episodio a medias sin T/E: subtítulo es solo el nombre', () => {
+  const ep = clon(F.resume[0]); delete ep.ParentIndexNumber; delete ep.IndexNumber;
+  assert.equal(elegir({ aMedias: [ep], peliculas: [], series: [] }, AJ, AHORA)[0].subtitulo, 'Ready or Not');
+});
+test('ítem mínimo (sin Genres, RunTimeTicks ni UserData) no lanza', () => {
+  const m = { Id: 'm', Type: 'Movie', Name: 'M', BackdropImageTags: ['x'], ProductionYear: 2020 };
+  const r = elegir({ aMedias: [m], peliculas: [{ ...m, Id: 'm2', ProviderIds: { Tmdb: '9' } }], series: [] }, AJ, AHORA);
+  assert.equal(r.length, 2);
+  assert.deepEqual(r[0].chips, ['2020']); assert.equal(r[0].resto, null); assert.equal(r[0].progreso, 0);
+  assert.equal(r[0].sinopsis, ''); assert.equal(r[0].logoDe, null);
+});
+test('a medias duplicado no gasta el tope de 2', () => {
+  const a = medias(), dup = medias({ ProviderIds: a.ProviderIds }), b = medias(), c = medias();
+  const r = elegir({ aMedias: [a, dup, b, c], peliculas: [], series: [] }, AJ, AHORA);
+  assert.deepEqual(r.map((d) => d.id), [a.Id, b.Id]);
 });

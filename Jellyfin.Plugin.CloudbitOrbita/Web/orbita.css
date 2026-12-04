@@ -207,7 +207,7 @@ html body header.MuiAppBar-root .MuiStack-root > a.MuiButton-sizeLarge .MuiButto
    sin nada que cruce la imagen.
    - .cb-orbita-brillo: tarjeta de una biblioteca (Mis contenidos). Color = el
      predominante de su imagen (--cb-brillo lo pone efectos.js). Gira mientras dura el hover.
-   - .cb-orbita-4k: carátulas de una biblioteca «4K». Oro, una vuelta al pasar y una
+   - .cb-orbita-4k: carátulas de una biblioteca «4K». Lo mismo en oro, más una
      estrella de cuatro puntas en la esquina, como el chip del panel.
    Piezas: ::after de .cardScalable es el filo del tema (aquí se tiñe); el tramo que
    gira va en su ::before (anillo con máscara, sigue el radio); la estrella, en el
@@ -225,9 +225,9 @@ html body header.MuiAppBar-root .MuiStack-root > a.MuiButton-sizeLarge .MuiButto
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
   opacity: 0; pointer-events: none;
 }
-.card.cb-orbita-brillo .cardScalable::before { padding: 2px; transition: opacity .25s; }
+.card:is(.cb-orbita-brillo, .cb-orbita-4k) .cardScalable::before { padding: 2px; transition: opacity .25s; }
 .card.cb-orbita-4k .cardScalable > .cardContent::after {
-  content: ""; position: absolute; z-index: 6; top: 8px; right: 8px; width: 12px; height: 12px;
+  content: ""; position: absolute; z-index: 6; top: 9px; right: 9px; width: 15px; height: 15px;
   background: #fff6d6;
   clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
   filter: drop-shadow(0 0 2px #ffe9a8);
@@ -238,19 +238,17 @@ html body header.MuiAppBar-root .MuiStack-root > a.MuiButton-sizeLarge .MuiButto
     box-shadow: inset 0 0 0 1px var(--cb-brillo);
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cb-brillo) 45%, transparent);
   }
-  .card.cb-orbita-brillo:hover .cardScalable::before { opacity: 1; animation: cb-orbita-oro-giro 2.4s linear infinite; }
-  .card.cb-orbita-4k:not(.cb-orbita-brillo):hover .cardScalable::before { animation: cb-orbita-oro-vuelta 1.8s ease-in-out both; }
+  .card:is(.cb-orbita-brillo, .cb-orbita-4k):hover .cardScalable::before { opacity: 1; animation: cb-orbita-oro-giro 2.4s linear infinite; }
   .card.cb-orbita-4k:hover .cardScalable > .cardContent::after { animation: cb-orbita-destello .7s ease-out .15s both; }
 }
 @keyframes cb-orbita-oro-giro { to { --cb-oro-giro: 360deg; } }
-@keyframes cb-orbita-oro-vuelta { 0% { --cb-oro-giro: 0deg; opacity: 0; } 12%, 85% { opacity: 1; } 100% { --cb-oro-giro: 360deg; opacity: 0; } }
 @keyframes cb-orbita-destello {
   0% { opacity: 0; transform: scale(.2) rotate(-30deg); }
   45% { opacity: 1; transform: scale(1.35) rotate(20deg); }
-  100% { opacity: .9; transform: scale(.8) rotate(45deg); }
+  100% { opacity: 1; transform: scale(1) rotate(45deg); }
 }
 @media (prefers-reduced-motion: reduce) {
   .cb-orbita-chispa { display: none; }
   .card:is(.cb-orbita-brillo, .cb-orbita-4k):hover .cardScalable::before { animation: none; opacity: 0; }
-  .card.cb-orbita-4k:hover .cardScalable > .cardContent::after { animation: none; opacity: .9; transform: rotate(45deg); }
+  .card.cb-orbita-4k:hover .cardScalable > .cardContent::after { animation: none; opacity: 1; transform: rotate(45deg); }
 }

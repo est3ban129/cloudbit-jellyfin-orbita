@@ -7,11 +7,13 @@
 #  - Si `gh release create` falla, el script restaura manifest.json
 #    (git checkout -- manifest.json) y sale con error: no queda nada publicado
 #    ni cambiado, se puede repetir.
-#  - Si la release SÍ se creó pero el commit o el push fallan, el script imprime
-#    los comandos exactos para terminar a mano (git add manifest.json && git commit
-#    && git push origin main) y sale con error. NO repitas el script: la release ya existe.
-# Con PUBLICAR=1 hay que estar en main, con origin, y HEAD ya subido (== origin/main):
-# la release se crea con --target apuntando a ese commit.
+#  - Si la release SÍ se creó pero el commit falla, el script imprime los comandos
+#    exactos para terminar a mano (git add manifest.json && git commit && git push
+#    origin main); si el commit se hizo y solo falla el push, imprime solo
+#    `git push origin main`. En ambos casos sale con error. NO repitas el script:
+#    la release ya existe.
+# Con PUBLICAR=1 hay que estar en main, con origin apuntando a github.com/$REPO, y
+# HEAD ya subido (== origin/main): la release se crea con --target apuntando a ese commit.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -43,7 +45,11 @@ fi
 RAMA=$(git rev-parse --abbrev-ref HEAD)
 if [ "$PUBLICAR" = "1" ]; then
     [ "$RAMA" = "main" ] || { echo "PUBLICAR=1 exige la rama main (estás en $RAMA)." >&2; exit 1; }
-    git remote get-url origin >/dev/null 2>&1 || { echo "PUBLICAR=1 exige un remoto origin." >&2; exit 1; }
+    ORIGEN=$(git remote get-url origin 2>/dev/null) || { echo "PUBLICAR=1 exige un remoto origin." >&2; exit 1; }
+    if ! printf '%s\n' "$ORIGEN" | grep -Eq "github\.com[:/]${REPO}(\.git)?/?\$"; then
+        echo "origin ($ORIGEN) no es github.com/$REPO: no publico." >&2
+        exit 1
+    fi
     git fetch origin main
     if [ "$(git rev-parse HEAD)" != "$(git rev-parse origin/main)" ]; then
         echo "HEAD no coincide con origin/main: sube el commit (git push origin main) antes de publicar." >&2
@@ -113,18 +119,23 @@ echo "Aviso: el MD5 cambia en cada compilación; sube a la release ESTE zip (el 
 
 # 8. Publicación: solo con PUBLICAR=1.
 if [ "$PUBLICAR" = "1" ]; then
-    if ! gh release create "v${VERSION}" "$ZIP" --target "$COMMIT" --title "v${VERSION}" --notes "$CAMBIOS"; then
+    if ! gh release create "v${VERSION}" "$ZIP" --repo "$REPO" --target "$COMMIT" --title "v${VERSION}" --notes "$CAMBIOS"; then
         git checkout -- manifest.json
         echo "Falló gh release create: manifest.json restaurado, nada publicado." >&2
         exit 1
     fi
-    if ! { git add manifest.json && git commit -m "release: v${VERSION}" && git push origin main; }; then
-        echo "La release v${VERSION} YA está creada pero falló el commit o el push. Termina a mano:" >&2
+    if ! { git add manifest.json && git commit -m "release: v${VERSION}"; }; then
+        echo "La release v${VERSION} YA está creada pero falló el commit. Termina a mano:" >&2
         echo "  git add manifest.json && git commit -m \"release: v${VERSION}\" && git push origin main" >&2
+        exit 1
+    fi
+    if ! git push origin main; then
+        echo "La release v${VERSION} YA está creada y el commit hecho, pero falló el push. Termina a mano:" >&2
+        echo "  git push origin main" >&2
         exit 1
     fi
 else
     echo "Sin PUBLICAR=1 me paro aquí. Con PUBLICAR=1 haría:"
-    echo "  gh release create v${VERSION} $ZIP --target $COMMIT --title v${VERSION} --notes \"$CAMBIOS\""
+    echo "  gh release create v${VERSION} $ZIP --repo $REPO --target $COMMIT --title v${VERSION} --notes \"$CAMBIOS\""
     echo "  git add manifest.json && git commit -m \"release: v${VERSION}\" && git push origin main"
 fi

@@ -19,6 +19,9 @@ título se reproduce con «Continuar» o «Reproducir», o se abre con «Ficha»
    ```
 
 3. Catálogo → **Cloudbit Orbita** → Instalar.
+
+En el catálogo, en el manifiesto y en el panel de plugins se llama «Cloudbit Orbita»,
+sin tilde, porque Jellyfin usa ese nombre para su carpeta en disco.
 4. Reinicia Jellyfin.
 
 ## Ajustes
@@ -28,8 +31,12 @@ Panel de control → Plugins → Cloudbit Orbita:
 - Carrusel encendido o apagado (por defecto, encendido).
 - Número de títulos: de 3 a 10 (por defecto, 6).
 - Segundos por título: de 4 a 20 (por defecto, 7).
-- Incluir series a medias (por defecto, sí; entran como máximo 2).
+- Incluir lo que cada usuario tiene a medias (películas y capítulos; como mucho 2).
+  Por defecto, sí.
 - Bibliotecas excluidas (por defecto, ninguna).
+
+Las bibliotecas excluidas no salen en lo recién llegado; lo que cada uno tiene a
+medias sale siempre.
 
 ## Dónde se ve
 

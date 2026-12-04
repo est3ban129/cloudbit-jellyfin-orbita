@@ -10,7 +10,7 @@ namespace Jellyfin.Plugin.CloudbitOrbita.Configuracion;
 /// <param name="Activado">Si el carrusel está encendido.</param>
 /// <param name="Titulos">Número de títulos (3-10).</param>
 /// <param name="Segundos">Segundos por título (4-20).</param>
-/// <param name="IncluirAMedias">Si entran series a medias.</param>
+/// <param name="IncluirAMedias">Si entra lo que cada usuario tiene a medias (películas y capítulos; como mucho 2).</param>
 /// <param name="BibliotecasExcluidas">Ids de bibliotecas fuera, sin vacíos ni repetidos.</param>
 public record AjustesPublicos(bool Activado, int Titulos, int Segundos, bool IncluirAMedias, string[] BibliotecasExcluidas);
 
@@ -28,7 +28,7 @@ public class PluginConfiguration : BasePluginConfiguration
     /// <summary>Gets or sets the seconds per title.</summary>
     public int Segundos { get; set; } = 7;
 
-    /// <summary>Gets or sets a value indicating whether in-progress series are included.</summary>
+    /// <summary>Gets or sets a value indicating whether each user's in-progress titles (films and episodes, at most 2) are included.</summary>
     public bool IncluirAMedias { get; set; } = true;
 
     /// <summary>Gets or sets the excluded library ids.</summary>

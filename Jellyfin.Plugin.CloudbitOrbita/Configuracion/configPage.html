@@ -77,17 +77,14 @@
                         idsListados.push(c.ItemId);
                         var caja = document.createElement('div');
                         caja.className = 'checkboxContainer';
-                        var label = document.createElement('label');
-                        var input = document.createElement('input', { is: 'emby-checkbox' });
-                        input.type = 'checkbox';
-                        input.className = 'coBiblioteca';
+                        // Marcado fijo con is="emby-checkbox": el polyfill de jellyfin-web
+                        // rompe al crear un input con la opción «is». Los datos de la
+                        // API van solo por setAttribute/textContent.
+                        caja.innerHTML = '<label><input is="emby-checkbox" type="checkbox" class="coBiblioteca"><span></span></label>';
+                        var input = caja.querySelector('input');
                         input.setAttribute('data-id', c.ItemId);
                         input.checked = excluidasGuardadas.indexOf(c.ItemId) !== -1;
-                        var texto = document.createElement('span');
-                        texto.textContent = c.Name;
-                        label.appendChild(input);
-                        label.appendChild(texto);
-                        caja.appendChild(label);
+                        caja.querySelector('span').textContent = c.Name;
                         contenedor.appendChild(caja);
                     });
                     if (!idsListados.length) {

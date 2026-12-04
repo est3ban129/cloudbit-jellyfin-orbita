@@ -125,4 +125,26 @@ public class ControllerTests
 
         Assert.DoesNotContain(nombres, n => n.EndsWith(".cs", StringComparison.Ordinal));
     }
+
+    [Fact]
+    public void Logo_EsPngAnonimoConCacheDeUnaSemana()
+    {
+        var m = Accion(nameof(OrbitaController.Logo));
+        Assert.NotNull(m.GetCustomAttribute<AllowAnonymousAttribute>());
+        Assert.Equal("logo.png", m.GetCustomAttribute<HttpGetAttribute>()!.Template);
+
+        var c = Controlador();
+        var r = Assert.IsType<FileContentResult>(c.Logo());
+        Assert.Equal("image/png", r.ContentType);
+        Assert.Equal(new byte[] { 0x89, 0x50, 0x4E, 0x47 }, r.FileContents.Take(4).ToArray());
+        Assert.Equal("public, max-age=604800", c.Response.Headers.CacheControl.ToString());
+    }
+
+    [Fact]
+    public void Css_PoneElLogoEnElSplash()
+    {
+        var css = PaqueteWeb.ConstruirCss(typeof(Plugin).Assembly);
+        Assert.Contains("#reactRoot > .splashLogo", css, StringComparison.Ordinal);
+        Assert.Contains("url(\"logo.png\")", css, StringComparison.Ordinal);
+    }
 }

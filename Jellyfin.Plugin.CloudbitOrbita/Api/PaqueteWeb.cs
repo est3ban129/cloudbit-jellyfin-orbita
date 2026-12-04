@@ -17,6 +17,9 @@ public static class PaqueteWeb
     /// <summary>Hoja de estilos.</summary>
     public const string Css = "orbita.css";
 
+    /// <summary>Logo cb del panel que la hoja pone en el splash de carga.</summary>
+    public const string Logo = "logo-cb.png";
+
     /// <summary>
     /// Gets the JS files, in the order they are concatenated (each one needs the previous).
     /// ventana.js (ES5) va el primero: el plugin de ventana existe aunque lo demás falle.
@@ -49,6 +52,18 @@ public static class PaqueteWeb
     /// <param name="ensamblado">Ensamblado con los recursos.</param>
     /// <returns>El CSS.</returns>
     public static string ConstruirCss(Assembly ensamblado) => Leer(ensamblado, Css);
+
+    /// <summary>Lee el logo del splash.</summary>
+    /// <param name="ensamblado">Ensamblado con los recursos.</param>
+    /// <returns>Los bytes del PNG.</returns>
+    public static byte[] LeerLogo(Assembly ensamblado)
+    {
+        using var s = ensamblado.GetManifestResourceStream(Prefijo + Logo)
+            ?? throw new InvalidOperationException("Falta el recurso incrustado " + Logo);
+        using var m = new MemoryStream();
+        s.CopyTo(m);
+        return m.ToArray();
+    }
 
     private static string Leer(Assembly ensamblado, string fichero)
     {

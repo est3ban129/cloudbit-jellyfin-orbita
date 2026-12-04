@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace Jellyfin.Plugin.CloudbitOrbita.Api;
 
 /// <summary>
-/// Sirve el carrusel al navegador: el JS y el CSS (anónimos: index.html los carga antes
+/// Sirve el carrusel al navegador: el JS, el CSS y el logo del splash (anónimos: index.html los carga antes
 /// de iniciar sesión y no llevan nada privado) y los ajustes (con sesión).
 /// </summary>
 [ApiController]
@@ -18,6 +18,10 @@ public class OrbitaController : ControllerBase
     public const string CacheLarga = "public, max-age=31536000, immutable";
 
     private static readonly Lazy<string> JsPaquete = new(() => PaqueteWeb.ConstruirJs(typeof(OrbitaController).Assembly));
+    /// <summary>Caché del logo: su URL no lleva versión, así que caduca a la semana.</summary>
+    public const string CacheLogo = "public, max-age=604800";
+
+    private static readonly Lazy<byte[]> LogoPaquete = new(() => PaqueteWeb.LeerLogo(typeof(OrbitaController).Assembly));
     private static readonly Lazy<string> CssPaquete = new(() => PaqueteWeb.ConstruirCss(typeof(OrbitaController).Assembly));
 
     // Los nombres tal cual se declaran (PascalCase): Jellyfin usa camelCase por defecto.
@@ -41,6 +45,16 @@ public class OrbitaController : ControllerBase
     {
         Response.Headers.CacheControl = CacheLarga;
         return Content(CssPaquete.Value, "text/css; charset=utf-8");
+    }
+
+    /// <summary>Gets the logo shown on the loading splash.</summary>
+    /// <returns>El PNG.</returns>
+    [HttpGet("logo.png")]
+    [AllowAnonymous]
+    public IActionResult Logo()
+    {
+        Response.Headers.CacheControl = CacheLogo;
+        return File(LogoPaquete.Value, "image/png");
     }
 
     /// <summary>Gets the public carousel settings, already clamped.</summary>

@@ -31,6 +31,17 @@
    carrusel arriba ese aire es una franja negra bajo la cabecera. */
 .homePage #homeTab:has(> .cb-orbita) { padding-top: 0; }
 
+/* Splash de carga: index.html carga esta hoja antes de pintar nada, así que aquí
+   sí llega (el tema, que viene con la marca, aparece más tarde). Logo cb del panel
+   sobre el fondo del tema en vez del de Jellyfin. */
+body:has(> #reactRoot > .splashLogo) { background-color: #070b12; }
+#reactRoot > .splashLogo {
+  background-image: url("logo.png");
+  height: 22%;
+  width: 60%;
+  max-width: 420px;
+}
+
 .cb-orbita__escena { position: absolute; inset: 0; }
 
 /* ---- diapositivas ---- */

@@ -85,6 +85,40 @@ public class InyeccionTests
     }
 
     [Fact]
+    public void Index_EstiloCritico_ConLogoEnLinea_AntesDeLasHojas()
+    {
+        // Con el servidor caído (arrancando) no se puede pedir nada a ../CloudbitOrbita/:
+        // lo que va en el propio html es lo único que llega a la página de «Servidor no disponible».
+        var r = Inyeccion.AnadirAIndex(Html, logoDatos: "data:image/webp;base64,QUJD");
+        var critico = r.IndexOf("<style id=\"cb-orbita-critico\">", StringComparison.Ordinal);
+        Assert.True(critico >= 0);
+        Assert.True(critico < r.IndexOf("tema.css", StringComparison.Ordinal));
+        Assert.Contains("img[src*=\"icon-transparent\"]", r, StringComparison.Ordinal);
+        Assert.Contains("url(\"data:image/webp;base64,QUJD\")", r, StringComparison.Ordinal);
+        Assert.Contains("#connectionErrorPage", r, StringComparison.Ordinal);
+        Assert.Equal(1, r.Split("cb-orbita-critico").Length - 1);
+        Assert.Equal(r, Inyeccion.AnadirAIndex(r, logoDatos: "data:image/webp;base64,QUJD"));
+    }
+
+    [Fact]
+    public void Index_EstiloCritico_SinTema_SoloLogo()
+    {
+        var r = Inyeccion.AnadirAIndex(Html, conTema: false, logoDatos: "data:image/webp;base64,QUJD");
+        Assert.Contains("icon-transparent", r, StringComparison.Ordinal);
+        Assert.DoesNotContain("#connectionErrorPage", r, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Index_SinLogo_SinEstiloCritico() =>
+        Assert.DoesNotContain("cb-orbita-critico", Inyeccion.AnadirAIndex(Html), StringComparison.Ordinal);
+
+    [Theory]
+    [InlineData("data:x\"){}body{color:red")]
+    [InlineData("javascript:alert(1)")]
+    public void EstiloCritico_LogoRaro_NoSeEscribe(string datos) =>
+        Assert.Equal(string.Empty, Inyeccion.EstiloCritico(datos, conTema: true));
+
+    [Fact]
     public void Etiqueta_SinDefer_ConVersion()
     {
         Assert.Equal("<script src=\"../CloudbitOrbita/orbita.js?v=0.1.0.0\"></script>", Inyeccion.EtiquetaScript(new Version(0, 1, 0, 0)));

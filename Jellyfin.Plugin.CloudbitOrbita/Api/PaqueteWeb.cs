@@ -23,6 +23,11 @@ public static class PaqueteWeb
     /// <summary>Logo cb del panel que la hoja pone en el splash de carga.</summary>
     public const string Logo = "logo-cb.png";
 
+    /// <summary>Logo cb pequeño (128 px, WebP) que va escrito dentro de index.html.</summary>
+    public const string LogoMini = "logo-cb-mini.webp";
+
+    private static string? _logoMiniDatos;
+
     /// <summary>
     /// Gets the JS files, in the order they are concatenated (each one needs the previous).
     /// ventana.js (ES5) va el primero: el plugin de ventana existe aunque lo demás falle.
@@ -65,6 +70,16 @@ public static class PaqueteWeb
     /// <param name="ensamblado">Ensamblado con los recursos.</param>
     /// <returns>Los bytes del PNG.</returns>
     public static byte[] LeerLogo(Assembly ensamblado) => LeerBytes(ensamblado, Logo);
+
+    /// <summary>
+    /// Logo pequeño como data URI, para escribirlo en index.html: así sale también en las
+    /// páginas que jellyfin-web pinta con el servidor caído, cuando no se puede pedir nada
+    /// al plugin. Se calcula una vez.
+    /// </summary>
+    /// <param name="ensamblado">Ensamblado con los recursos.</param>
+    /// <returns>El data URI.</returns>
+    public static string LogoMiniDatos(Assembly ensamblado)
+        => _logoMiniDatos ??= "data:image/webp;base64," + Convert.ToBase64String(LeerBytes(ensamblado, LogoMini));
 
     /// <summary>Fuentes del tema (Inter, licencia OFL en licencias/), servidas por el plugin.</summary>
     public static string[] Fuentes { get; } = { "inter-latin.woff2", "inter-latin-ext.woff2" };

@@ -1,4 +1,5 @@
 using System;
+using System.Text.RegularExpressions;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
@@ -28,6 +29,39 @@ public static class Inyeccion
     private const string RutaTema = "../CloudbitOrbita/tema.css";
 
     private const string RutaFuente = "../CloudbitOrbita/inter-latin.woff2";
+
+    private static readonly Regex DatosValidos = new("^data:image/(webp|png);base64,[A-Za-z0-9+/]+=*$", RegexOptions.CultureInvariant);
+
+    /// <summary>
+    /// Estilo mínimo escrito en el propio html, que no pide nada al servidor: con Jellyfin
+    /// arrancando o caído, jellyfin-web pinta «Servidor no disponible» con su icono y su
+    /// gris, y las hojas del plugin no llegan. Aquí va el logo cb (en línea) en lugar del
+    /// icono de Jellyfin allá donde salga y, con el tema, el fondo y el texto del tema en
+    /// esa página.
+    /// </summary>
+    /// <param name="logoDatos">Logo como data URI (WebP o PNG en base64); otra cosa no se escribe.</param>
+    /// <param name="conTema">Si van también los colores del tema.</param>
+    /// <returns>La etiqueta style, o vacío.</returns>
+    public static string EstiloCritico(string? logoDatos, bool conTema)
+    {
+        if (string.IsNullOrEmpty(logoDatos) || !DatosValidos.IsMatch(logoDatos))
+        {
+            return string.Empty;
+        }
+
+        var css = "img[src*=\"icon-transparent\"]{content:url(\"" + logoDatos + "\");object-fit:contain}"
+                  + "#reactRoot>.splashLogo{background-image:url(\"" + logoDatos + "\")}";
+        if (conTema)
+        {
+            css += "html:has(#connectionErrorPage:not(.hide)),html:has(#connectionErrorPage:not(.hide)) body"
+                   + "{background-color:#070b12;color:#edf6ff}"
+                   + "#connectionErrorPage{background-color:#070b12;color:#edf6ff;"
+                   + "font-family:\"Orbita Inter\",\"Inter Variable\",Inter,system-ui,sans-serif}"
+                   + "#connectionErrorPage p{color:#b9c5d5}";
+        }
+
+        return "<style id=\"cb-orbita-critico\">" + css + "</style>\n";
+    }
 
     /// <summary>
     /// Hoja de estilos y precarga del logo, escritas en el html: una hoja que pone el
@@ -62,8 +96,9 @@ public static class Inyeccion
     /// </summary>
     /// <param name="html">Contenido de index.html.</param>
     /// <param name="conTema">Si se escribe también el tema Órbita.</param>
+    /// <param name="logoDatos">Logo en línea para <see cref="EstiloCritico"/>; null = sin él.</param>
     /// <returns>El html con el bloque, o sin él si no hay cierre de head.</returns>
-    public static string AnadirAIndex(string html, bool conTema = true)
+    public static string AnadirAIndex(string html, bool conTema = true, string? logoDatos = null)
     {
         if (string.IsNullOrEmpty(html))
         {
@@ -78,7 +113,7 @@ public static class Inyeccion
         }
 
         var v = typeof(Inyeccion).Assembly.GetName().Version;
-        var bloque = Inicio + "\n" + EtiquetasEstilo(v, conTema) + "\n" + EtiquetaScript(v) + "\n" + Fin + "\n";
+        var bloque = Inicio + "\n" + EstiloCritico(logoDatos, conTema) + EtiquetasEstilo(v, conTema) + "\n" + EtiquetaScript(v) + "\n" + Fin + "\n";
         return limpio.Substring(0, i) + bloque + limpio.Substring(i);
     }
 

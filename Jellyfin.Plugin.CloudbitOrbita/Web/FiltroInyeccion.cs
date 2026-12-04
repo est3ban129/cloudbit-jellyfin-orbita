@@ -94,7 +94,7 @@ public sealed class FiltroInyeccion : IStartupFilter
                 && tipo.Contains(tipoEsperado, StringComparison.OrdinalIgnoreCase))
             {
                 var texto = new UTF8Encoding(false).GetString(original);
-                var resultado = esIndex ? Inyeccion.AnadirAIndex(texto, Plugin.Instance?.Configuration?.TemaOrbita ?? true) : Inyeccion.AnadirAConfig(texto);
+                var resultado = esIndex ? Inyeccion.AnadirAIndex(texto, Plugin.Instance?.Configuration?.TemaOrbita ?? true, LogoEnLinea(log)) : Inyeccion.AnadirAConfig(texto);
                 if (resultado is not null && !string.Equals(texto, resultado, StringComparison.Ordinal))
                 {
                     nuevo = new UTF8Encoding(false).GetBytes(resultado);
@@ -141,6 +141,20 @@ public sealed class FiltroInyeccion : IStartupFilter
         {
             _log.LogWarning(ex, "CloudbitOrbita: no se pudo leer el BaseUrl; se asume vacío");
             return string.Empty;
+        }
+    }
+
+    private static string? LogoEnLinea(ILogger log)
+    {
+        try
+        {
+            return Api.PaqueteWeb.LogoMiniDatos(typeof(FiltroInyeccion).Assembly);
+        }
+        catch (Exception ex)
+        {
+            // Sin logo en línea el index sigue igual que antes: nunca se rompe por esto.
+            log.LogWarning(ex, "CloudbitOrbita: no se pudo leer el logo pequeño");
+            return null;
         }
     }
 }

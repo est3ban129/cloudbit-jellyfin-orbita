@@ -128,6 +128,16 @@ public class ControllerTests
     }
 
     [Fact]
+    public void LogoMini_EsDataUriWebpPequeno()
+    {
+        var d = PaqueteWeb.LogoMiniDatos(typeof(PaqueteWeb).Assembly);
+        Assert.StartsWith("data:image/webp;base64,", d, StringComparison.Ordinal);
+        // Va en cada index.html: que no crezca sin darse cuenta.
+        Assert.InRange(d.Length, 100, 12000);
+        Assert.Same(d, PaqueteWeb.LogoMiniDatos(typeof(PaqueteWeb).Assembly));
+    }
+
+    [Fact]
     public void Logo_EsPngAnonimoConCacheDeUnaSemana()
     {
         var m = Accion(nameof(OrbitaController.Logo));

@@ -8,6 +8,14 @@
         "category": "General",
         "versions": [
             {
+                "version": "0.1.0.9",
+                "changelog": "Destello 4K más visible: halo, brillo que gira, reflejo y estrella",
+                "targetAbi": "12.0.0.0",
+                "sourceUrl": "https://github.com/est3ban129/cloudbit-jellyfin-orbita/releases/download/v0.1.0.9/cloudbit-orbita_0.1.0.9.zip",
+                "checksum": "45cfc5a020e234e042e94227130c47de",
+                "timestamp": "2026-12-04T12:21:15Z"
+            },
+            {
                 "version": "0.1.0.8",
                 "changelog": "Logo cb y colores del tema también en «Servidor no disponible»",
                 "targetAbi": "12.0.0.0",

@@ -16,7 +16,7 @@ function clases(lista = []) {
 
 // Entorno de navegador mínimo, con carrusel y datos falsos.
 function entorno({ apiClient = true, tv = false, ajustes = { Activado: true, Segundos: 9 }, cargar = null,
-  conVentana = true, script = 'https://jf.test/base/CloudbitOrbita/orbita.js?v=0.1.0.0' } = {}) {
+  conVentana = true, script = 'https://jf.test/base/CloudbitOrbita/orbita.js?v=0.1.0.0', globales = {} } = {}) {
   const oyentes = [];
   const montajes = [];
   let desmontes = 0;
@@ -49,7 +49,7 @@ function entorno({ apiClient = true, tv = false, ajustes = { Activado: true, Seg
       serverId: () => 's1',
     };
   }
-  const ctx = vm.createContext({ window, document, setTimeout, clearTimeout, Promise, URLSearchParams });
+  const ctx = vm.createContext({ window, document, setTimeout, clearTimeout, Promise, URLSearchParams, ...globales });
   if (conVentana) vm.runInContext(VENTANA, ctx);
   vm.runInContext(CODIGO, ctx);
   return { window, document, oyentes, montajes, desmontes: () => desmontes };
@@ -260,4 +260,34 @@ test('paquete_con_un_fallo_al_cargar_sigue_teniendo_plugin_de_ventana', async ()
   assert.equal(typeof window.CloudbitOrbita, 'function');
   const Clase = await window.CloudbitOrbita();
   assert.equal(new Clase({}).name, 'Cloudbit Órbita');
+});
+
+// La cabecera fija de jellyfin-web y el hueco que deja debajo con el alto medido.
+function conCabecera(altoCabecera, altoHueco) {
+  const eventos = [];
+  const observados = [];
+  class RO { constructor(f) { this.f = f; } observe(n) { observados.push({ n, f: this.f }); } disconnect() {} }
+  const hueco = { getAttribute: (a) => (a === 'aria-hidden' ? 'true' : null), style: { height: altoHueco + 'px' } };
+  const cabecera = { offsetHeight: altoCabecera, nextElementSibling: hueco };
+  const env = entorno({ globales: { ResizeObserver: RO, Event: class { constructor(t) { this.type = t; } } } });
+  env.document.querySelector = (s) => (s === 'header.MuiAppBar-root' ? cabecera : null);
+  env.window.dispatchEvent = (e) => eventos.push(e.type);
+  return { env, eventos, observados, cabecera, hueco };
+}
+
+test('cabecera_mas_alta_que_su_hueco_pide_volver_a_medir', () => {
+  const c = conCabecera(65, 48);
+  c.env.oyentes[0].f({ target: { id: 'otra', classList: clases([]) } });
+  assert.equal(c.observados.length, 1);
+  c.observados[0].f();
+  assert.deepEqual(c.eventos, ['resize']);
+});
+
+test('cabecera_igual_que_su_hueco_no_hace_nada', () => {
+  const c = conCabecera(65, 65);
+  c.env.oyentes[0].f({ target: { id: 'otra', classList: clases([]) } });
+  c.observados[0].f();
+  c.env.oyentes[0].f({ target: { id: 'otra', classList: clases([]) } });
+  assert.deepEqual(c.eventos, []);
+  assert.equal(c.observados.length, 1);
 });

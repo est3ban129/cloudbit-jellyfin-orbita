@@ -155,7 +155,37 @@
     try { var c = lib().carrusel; if (c) c.desmontar(); } catch (e) { /* nada */ }
   }
 
+  // jellyfin-web deja bajo la cabecera fija un hueco con el alto que midió al
+  // montarla y solo lo vuelve a medir con un «resize». El tema Órbita llega por
+  // @import desde un CDN, a menudo después de esa medida: con la cabecera más alta
+  // el contenido quedaba debajo de ella hasta cambiar de página.
+  var cabecera = null;
+  var vigia = null;
+
+  function cuadrarCabecera() {
+    try {
+      var h = cabecera;
+      var hueco = h && h.nextElementSibling;
+      if (!hueco || !hueco.getAttribute || hueco.getAttribute('aria-hidden') !== 'true') return;
+      var medido = parseFloat(hueco.style && hueco.style.height);
+      if (!isNaN(medido) && Math.abs(h.offsetHeight - medido) > 2) window.dispatchEvent(new Event('resize'));
+    } catch (err) { /* nada */ }
+  }
+
+  function vigilarCabecera() {
+    try {
+      if (typeof ResizeObserver !== 'function' || typeof document.querySelector !== 'function') return;
+      var h = document.querySelector('header.MuiAppBar-root');
+      if (!h || h === cabecera) { cuadrarCabecera(); return; }
+      if (vigia) vigia.disconnect();
+      cabecera = h;
+      vigia = new ResizeObserver(cuadrarCabecera);
+      vigia.observe(h);
+    } catch (err) { /* nada */ }
+  }
+
   function alMostrar(e) {
+    vigilarCabecera();
     try {
       var vista = e && e.target;
       if (!esInicio(vista) || document.documentElement.classList.contains('layout-tv')) { quitar(); return; }
@@ -170,5 +200,5 @@
 
   document.addEventListener('viewshow', alMostrar, true);
 
-  window.CloudbitOrbitaLib.arranque = { alMostrar: alMostrar, reproducir: reproducir, abrirFicha: abrirFicha };
+  window.CloudbitOrbitaLib.arranque = { alMostrar: alMostrar, cuadrarCabecera: vigilarCabecera, reproducir: reproducir, abrirFicha: abrirFicha };
 })();

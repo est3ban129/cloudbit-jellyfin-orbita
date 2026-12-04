@@ -177,6 +177,12 @@ test('series de todas las bibliotecas: la más nueva de la segunda entra aunque 
   const eps = a.pedidas.filter((x) => x.includes('IncludeItemTypes=Episode') && x.includes('Recursive=true'));
   assert.equal(eps.length, 8);
   assert.deepEqual(r.filter((d) => d.tipo === 'serie').map((d) => d.nombre), ['n1', 'k1', 'k2', 'k3']);
+  // NextUp y la ficha de la serie, solo para las 4 que se quedan: 8 + 4×2 = 16 peticiones.
+  const nextUp = a.pedidas.filter((x) => x.includes('Shows/NextUp')).map((x) => /SeriesId=(\w+)/.exec(x)[1]);
+  const fichas = a.pedidas.filter((x) => /^Items\/\w+\?/.test(x) && !x.startsWith('Items/Latest'))
+    .map((x) => /^Items\/(\w+)\?/.exec(x)[1]);
+  assert.deepEqual(nextUp.sort(), ['k1', 'k2', 'k3', 'n1']);
+  assert.deepEqual(fichas.sort(), ['k1', 'k2', 'k3', 'n1']);
 });
 
 test('series: candidatas intercaladas por posición en cada biblioteca antes de cortar a 8', async () => {

@@ -65,23 +65,32 @@
     });
   }
 
-  function enriquecerSerie(api, it) {
+  // Paso 1 (todas las candidatas): solo los episodios, para saber la novedad y ordenar.
+  function ordenarSerie(api, it) {
     var uid = encodeURIComponent(api.userId);
     var sid = encodeURIComponent(idSerie(it));
-    var pEps = seguro(api, 'Items?userId=' + uid + '&ParentId=' + sid +
+    return seguro(api, 'Items?userId=' + uid + '&ParentId=' + sid +
       '&Recursive=true&IncludeItemTypes=Episode&SortBy=DateCreated&SortOrder=Descending' +
-      '&Fields=DateCreated&Limit=200');
+      '&Fields=DateCreated&Limit=200').then(function (r) {
+      var nov = r ? novedadDe(items(r)) : null;
+      if (nov) it.CbNovedad = nov;
+      it.__orden = ms(nov ? nov.fecha : it.DateCreated);
+      return it;
+    });
+  }
+
+  // Paso 2 (solo las MAX_SERIES que se quedan): siguiente capítulo y ficha de la serie.
+  function completar(api, it) {
+    var uid = encodeURIComponent(api.userId);
+    var sid = encodeURIComponent(idSerie(it));
     var pSig = seguro(api, 'Shows/NextUp?userId=' + uid + '&SeriesId=' + sid + '&Limit=1&Fields=UserData');
     var pSerie = seguro(api, 'Items/' + sid + '?userId=' + uid + '&Fields=' + CAMPOS_SERIE);
-    return Promise.all([pEps, pSig, pSerie]).then(function (r) {
-      completarSerie(it, r[2]);
-      var nov = r[0] ? novedadDe(items(r[0])) : null;
-      var sig = items(r[1])[0];
-      if (nov) it.CbNovedad = nov;
+    return Promise.all([pSig, pSerie]).then(function (r) {
+      var sig = items(r[0])[0];
       it.CbSiguiente = sig && sig.Id
         ? { id: sig.Id, ticks: (sig.UserData && sig.UserData.PlaybackPositionTicks) || 0 }
         : null;
-      it.__orden = ms(nov ? nov.fecha : it.DateCreated);
+      completarSerie(it, r[1]);
       return it;
     });
   }
@@ -142,10 +151,13 @@
       });
       peliculas.sort(function (a, b) { return ms(b.DateCreated) - ms(a.DateCreated); });
       var candidatas = candidatasSeries(listasSeries);
-      return Promise.all(candidatas.map(function (it) { return enriquecerSerie(api, it); }))
+      // Hasta 8 peticiones de episodios + 4×2 (NextUp y ficha) = 16 como mucho.
+      return Promise.all(candidatas.map(function (it) { return ordenarSerie(api, it); }))
         .then(function (series) {
           series.sort(function (a, b) { return b.__orden - a.__orden; });
-          series = series.slice(0, MAX_SERIES);
+          return Promise.all(series.slice(0, MAX_SERIES).map(function (it) { return completar(api, it); }));
+        })
+        .then(function (series) {
           return seleccion.elegir({ aMedias: aMedias, peliculas: peliculas, series: series }, ajustes, ahora);
         });
     });

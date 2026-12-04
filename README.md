@@ -19,10 +19,10 @@ título se reproduce con «Continuar» o «Reproducir», o se abre con «Ficha»
    ```
 
 3. Catálogo → **Cloudbit Orbita** → Instalar.
+4. Reinicia Jellyfin.
 
 En el catálogo, en el manifiesto y en el panel de plugins se llama «Cloudbit Orbita»,
 sin tilde, porque Jellyfin usa ese nombre para su carpeta en disco.
-4. Reinicia Jellyfin.
 
 ## Ajustes
 

@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Carrusel de portada · tres estilos</title>
+<style>
+@font-face { font-family: "Orbita Inter"; src: url("https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5.3.0/files/inter-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+:root {
+  --bg:#070b12; --nav:#0a0f18; --panel:#101925; --raised:#182333;
+  --text:#edf6ff; --muted:#b9c5d5; --meta:#99aac0;
+  --brand:#f29a2e; --brand-2:#ffb45e; --ink:#15100a; --ambient:#9d8dff; --ok:#34d399;
+  --line:rgb(255 255 255 / 7%); --line-2:rgb(255 255 255 / 12%); --line-strong:#526176;
+  --card:18px; --poster:14px; --control:11px;
+  --ease:cubic-bezier(.22,1,.36,1);
+}
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--text); font-family:"Orbita Inter",Inter,system-ui,sans-serif; -webkit-font-smoothing:antialiased; }
+.intro { max-width:1180px; margin:0 auto; padding:28px 24px 8px; }
+.intro h1 { font-size:26px; letter-spacing:-.03em; margin:0 0 6px; font-weight:650; }
+.intro p { color:var(--muted); margin:0; font-size:15px; line-height:1.5; max-width:70ch; }
+.opcion { max-width:1180px; margin:26px auto 8px; padding:0 24px; }
+.cab { display:flex; align-items:baseline; gap:12px; margin-bottom:10px; }
+.cab .letra { width:30px; height:30px; border-radius:50%; display:grid; place-items:center; background:var(--raised); border:1px solid var(--line-2); font-weight:700; color:var(--brand-2); flex:none; align-self:center; }
+.cab h2 { margin:0; font-size:19px; letter-spacing:-.02em; font-weight:620; }
+.cab p { margin:0; color:var(--meta); font-size:14px; }
+.elegir { margin-left:auto; align-self:center; background:rgb(255 255 255 / 6%); color:var(--text); border:1px solid var(--line-strong); border-radius:var(--control); padding:8px 14px; font:inherit; font-size:14px; cursor:pointer; }
+.opcion.selected .elegir { background:var(--brand); color:var(--ink); border-color:var(--brand); font-weight:600; }
+.marco { position:relative; border-radius:var(--card); overflow:hidden; background:var(--nav); outline:1px solid var(--line); }
+.opcion.selected .marco { outline:2px solid var(--brand-2); }
+.notas { color:var(--meta); font-size:13.5px; line-height:1.5; margin:10px 2px 0; }
+.notas b { color:var(--muted); font-weight:600; }
+/* barra de Jellyfin falsa, para dar contexto */
+.jfbar { position:absolute; inset:0 0 auto 0; height:46px; z-index:6; display:flex; align-items:center; gap:18px; padding:0 18px; font-size:12.5px; color:var(--muted); background:linear-gradient(rgb(7 11 18 / 70%),transparent); }
+.jfbar b { color:var(--text); font-weight:600; }
+.fila { padding:14px 18px 18px; background:var(--bg); }
+.fila h4 { margin:0 0 10px; font-size:14px; font-weight:600; }
+.fila .tiras { display:flex; gap:10px; }
+.fila .tiras i { flex:1; aspect-ratio:16/9; border-radius:10px; background:var(--raised); display:block; }
+
+/* ---------- comunes de las diapositivas ---------- */
+.capa { position:absolute; inset:0; opacity:0; transition:opacity .9s var(--ease); }
+.capa.on { opacity:1; }
+.capa img.fondo { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; transform:scale(1.06); transition:transform 8s linear; }
+.capa.on img.fondo { transform:scale(1); }
+.logo { max-width:min(380px,70%); max-height:120px; object-fit:contain; object-position:left bottom; display:block; filter:drop-shadow(0 4px 18px rgb(0 0 0 / 55%)); }
+.chips { display:flex; flex-wrap:wrap; gap:6px; margin:12px 0 0; }
+.chip { font-size:12.5px; padding:4px 9px; border-radius:999px; background:rgb(255 255 255 / 8%); border:1px solid var(--line-2); color:var(--muted); }
+.chip.marca { background:rgb(242 154 46 / 16%); border-color:rgb(242 154 46 / 45%); color:var(--brand-3,#ffc27c); }
+.chip.nuevo { background:rgb(157 141 255 / 16%); border-color:rgb(157 141 255 / 45%); color:#c9c0ff; }
+.sinopsis { color:var(--muted); font-size:14.5px; line-height:1.5; margin:12px 0 0; max-width:56ch; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.botones { display:flex; gap:10px; margin-top:16px; }
+.btn { font:inherit; font-size:14.5px; border-radius:var(--control); padding:10px 18px; cursor:pointer; display:inline-flex; align-items:center; gap:8px; }
+.btn.pri { background:var(--brand); color:var(--ink); border:0; font-weight:620; box-shadow:inset 0 1px 0 rgb(255 255 255 / 20%); }
+.btn.sec { background:rgb(255 255 255 / 8%); color:var(--text); border:1px solid var(--line-strong); -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px); }
+.btn svg { width:16px; height:16px; }
+.barra-prog { height:4px; border-radius:4px; background:rgb(255 255 255 / 14%); width:220px; margin-top:12px; overflow:hidden; }
+.barra-prog i { display:block; height:100%; background:var(--brand); border-radius:4px; }
+.resto { font-size:12.5px; color:var(--meta); margin-top:6px; }
+
+/* ---------- A · Escenario ---------- */
+#A .escena { position:relative; height:560px; }
+#A .capa::after { content:""; position:absolute; inset:0; background:
+  linear-gradient(90deg, rgb(7 11 18 / 92%) 0%, rgb(7 11 18 / 55%) 38%, transparent 70%),
+  linear-gradient(0deg, var(--bg) 0%, transparent 40%); }
+#A .texto { position:absolute; z-index:2; left:44px; bottom:64px; max-width:560px; }
+#A .puntos { position:absolute; z-index:3; left:44px; bottom:28px; display:flex; gap:6px; }
+#A .puntos button { width:26px; height:4px; border:0; border-radius:4px; background:rgb(255 255 255 / 22%); padding:0; cursor:pointer; overflow:hidden; position:relative; }
+#A .puntos button.on { width:54px; }
+#A .puntos button.on::after { content:""; position:absolute; inset:0; background:var(--brand); transform-origin:left; animation:llenar var(--t) linear forwards; }
+@keyframes llenar { from { transform:scaleX(0); } to { transform:scaleX(1); } }
+
+/* ---------- B · Órbita ---------- */
+#B .escena { position:relative; height:560px; padding:58px 112px 18px 18px; background:var(--bg); overflow:hidden; }
+#B .luz { position:absolute; inset:-20%; filter:blur(70px) saturate(1.4); opacity:.55; transition:background-image 1s; background-size:cover; background-position:center; }
+#B .tarjeta { position:relative; height:100%; border-radius:var(--card); overflow:hidden; outline:1px solid var(--line-2); box-shadow:0 24px 70px rgb(0 0 0 / 45%); }
+#B .capa::after { content:""; position:absolute; inset:0; background:linear-gradient(90deg, rgb(7 11 18 / 90%) 0%, rgb(7 11 18 / 45%) 45%, transparent 72%); }
+#B .texto { position:absolute; z-index:2; left:36px; bottom:36px; max-width:500px; }
+#B .carril { position:absolute; z-index:3; right:24px; top:58px; bottom:18px; display:flex; flex-direction:column; justify-content:space-between; }
+#B .mini { position:relative; width:62px; aspect-ratio:2/3; border-radius:10px; overflow:visible; cursor:pointer; opacity:.55; transition:opacity .3s, transform .4s var(--ease); }
+#B .mini img { width:100%; height:100%; object-fit:cover; border-radius:10px; display:block; }
+#B .mini.on { opacity:1; transform:scale(1.08); }
+#B .mini svg { position:absolute; inset:-7px; width:calc(100% + 14px); height:calc(100% + 14px); pointer-events:none; opacity:0; }
+#B .mini.on svg { opacity:1; }
+#B .mini.on svg rect { stroke-dasharray:var(--per) var(--per); stroke-dashoffset:var(--per); animation:orbitar var(--t) linear forwards; }
+@keyframes orbitar { to { stroke-dashoffset:0; } }
+
+/* ---------- C · Constelación ---------- */
+#C .escena { position:relative; height:600px; background:var(--bg); overflow:hidden; }
+#C .capa img.fondo { left:30%; width:70%; height:82%; -webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 30%),linear-gradient(0deg,transparent 0%,#000 30%); -webkit-mask-composite:source-in; mask-image:linear-gradient(90deg,transparent 0%,#000 30%),linear-gradient(0deg,transparent 0%,#000 30%); mask-composite:intersect; }
+#C .capa::after { content:none; }
+#C .halo { position:absolute; left:-10%; top:-30%; width:70%; height:120%; border-radius:50%; filter:blur(60px); opacity:.5; transition:background 1s; }
+#C .texto { position:absolute; z-index:2; left:44px; top:76px; max-width:460px; }
+#C .ruta { position:absolute; z-index:3; left:0; right:0; bottom:18px; height:120px; }
+#C .ruta svg.linea { position:absolute; inset:0; width:100%; height:100%; }
+#C .estrella { position:absolute; transform:translate(-50%,-50%); display:flex; flex-direction:column; align-items:center; gap:8px; cursor:pointer; }
+#C .estrella .img { width:120px; aspect-ratio:16/9; border-radius:10px; overflow:hidden; outline:1px solid var(--line-2); opacity:.55; transition:all .4s var(--ease); }
+#C .estrella .img img { width:100%; height:100%; object-fit:cover; display:block; }
+#C .estrella .punto { width:9px; height:9px; border-radius:50%; background:var(--line-strong); transition:all .4s; }
+#C .estrella.on .img { opacity:1; transform:translateY(-6px) scale(1.12); outline:2px solid var(--brand-2); }
+#C .estrella.on .punto { background:var(--brand); box-shadow:0 0 0 5px rgb(242 154 46 / 22%), 0 0 18px var(--brand); }
+
+@media (prefers-reduced-motion: reduce) {
+  .capa, .capa img.fondo { transition:none !important; }
+  .capa.on img.fondo { transform:none; }
+}
+</style>
+</head>
+<body>
+<div class="intro">
+  <h1>Carrusel de portada: tres estilos</h1>
+  <p>Mismos títulos reales del beta en los tres: dos que tienes a medias y tres recién llegados. Pasan solos cada 7 s y se paran al poner el ratón encima. Pulsa «Me quedo con este» en el que más te guste, o dime qué mezclarías.</p>
+</div>
+
+<section class="opcion" id="A" data-choice="A">
+  <div class="cab"><div class="letra">A</div><div><h2>Escenario</h2><p>A pantalla completa, de borde a borde. Lo más parecido a Abyss o Netflix, con nuestra luz y colores.</p></div><button class="elegir" onclick="elegir('A')">Me quedo con este</button></div>
+  <div class="marco"><div class="jfbar"><b>Jellyfin</b> Favoritos · Películas HD · Series de TV</div><div class="escena"></div><div class="fila"><h4>Mis contenidos</h4><div class="tiras"><i></i><i></i><i></i><i></i><i></i></div></div></div>
+  <p class="notas"><b>Lo bueno:</b> impacto máximo, lo que la gente ya conoce. <b>Lo malo:</b> es lo que tienen todos; se come la mitad de la pantalla antes de ver tus filas.</p>
+</section>
+
+<section class="opcion" id="B" data-choice="B">
+  <div class="cab"><div class="letra">B</div><div><h2>Órbita</h2><p>La diapositiva va en una tarjeta como las del Catálogo, con la luz del título derramándose alrededor. A la derecha, los siguientes en fila; un anillo naranja «orbita» la carátula activa marcando el tiempo.</p></div><button class="elegir" onclick="elegir('B')">Me quedo con este</button></div>
+  <div class="marco"><div class="jfbar"><b>Jellyfin</b> Favoritos · Películas HD · Series de TV</div><div class="escena"><div class="luz"></div><div class="tarjeta"></div><div class="carril"></div></div><div class="fila"><h4>Mis contenidos</h4><div class="tiras"><i></i><i></i><i></i><i></i><i></i></div></div></div>
+  <p class="notas"><b>Lo bueno:</b> se ve de un vistazo qué viene después y se salta con un clic; es el mismo idioma que el panel. <b>Lo malo:</b> en móvil la fila lateral pasa abajo, en horizontal.</p>
+</section>
+
+<section class="opcion" id="C" data-choice="C">
+  <div class="cab"><div class="letra">C</div><div><h2>Constelación</h2><p>El fondo ocupa la derecha y se funde con el texto. Abajo, los títulos cuelgan de una línea curva como una órbita; el activo se enciende como una estrella.</p></div><button class="elegir" onclick="elegir('C')">Me quedo con este</button></div>
+  <div class="marco"><div class="jfbar"><b>Jellyfin</b> Favoritos · Películas HD · Series de TV</div><div class="escena"><div class="halo"></div></div><div class="fila"><h4>Mis contenidos</h4><div class="tiras"><i></i><i></i><i></i><i></i><i></i></div></div></div>
+  <p class="notas"><b>Lo bueno:</b> el más «Cloudbit» y el que nadie más tiene. <b>Lo malo:</b> el más alto de los tres y el que más trabajo pide en móvil.</p>
+</section>
+<div style="height:40px"></div>
+
+<script>
+const S = 'https://jellyfinbeta.cloudbit.es:2053/Items/';
+const T = 7000;
+const datos = [
+  { id:'7744e663935de31f26bce066c5ddff3c', nombre:'La Odisea', chips:['2026','Aventura · Fantasía','2 h 53 min','16+'], estado:'resume', pct:11, resto:'Quedan 2 h 34 min',
+    sin:'Tras la caída de Troya, el legendario rey de Ítaca, Odiseo, emprende un largo y peligroso viaje para regresar junto a su esposa Penélope y su hijo Telémaco.' },
+  { id:'3553d55df24a810cde702a35f4c335e6', nombre:'The Furious', chips:['2026','Acción · Crimen','1 h 53 min','18+'], estado:'resume', pct:17, resto:'Quedan 1 h 34 min',
+    sin:'Rainy, hija del experto en artes marciales Wang Wei, es secuestrada por una red de tráfico de menores. Su padre se lanza a la guerra para recuperarla.' },
+  { id:'9b1c58070d99fca3ff8d596e0dfd0e3a', nombre:'Whalefall', chips:['2026','Suspense','1 h 46 min','12+'], estado:'nuevo', nuevo:'Llegó hace 2 días',
+    sin:'Tras la muerte de su padre, Jay Gardiner se sumerge en la costa de California en busca de sus restos, pero es tragado por una ballena. Le queda una hora de oxígeno.' },
+  { id:'60afa348e89721b53612af476b8e210f', nombre:'Clayface', chips:['2026','Terror · Ciencia ficción','1 h 49 min','16+'], estado:'nuevo', nuevo:'Llegó ayer',
+    sin:'El meteórico ascenso de Matt Hagen, de chico de la calle en Gotham a promesa de Hollywood, se trunca cuando un jefe del crimen lo deja horriblemente desfigurado.' },
+  { id:'69eb8243321cdea28b28db47a174278f', nombre:'El amor que permanece', chips:['2025','Drama · Comedia','1 h 49 min'], estado:'nuevo', nuevo:'Llegó hace 4 días',
+    sin:'Anna y Magnus, recién separados, se reúnen con sus tres hijos en la aldea donde viven. Asistimos al paso de las cuatro estaciones en esa relación.' },
+];
+const img = (id, tipo, w) => `${S}${id}/Images/${tipo}${tipo==='Backdrop'?'/0':''}?maxWidth=${w}&quality=82`;
+const play = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10.5-6.5z"/></svg>';
+const info = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>';
+function texto(d) {
+  const etiqueta = d.estado === 'resume' ? '<span class="chip marca">Sigue donde lo dejaste</span>' : `<span class="chip nuevo">${d.nuevo}</span>`;
+  const prog = d.estado === 'resume' ? `<div class="barra-prog"><i style="width:${d.pct}%"></i></div><div class="resto">${d.resto}</div>` : '';
+  return `<img class="logo" src="${img(d.id,'Logo',600)}" alt="${d.nombre}" onerror="this.outerHTML='<h3 style=&quot;font-size:40px;margin:0;letter-spacing:-.03em&quot;>${d.nombre}</h3>'">
+    <div class="chips">${etiqueta}${d.chips.map(c=>`<span class="chip">${c}</span>`).join('')}</div>
+    ${prog}<p class="sinopsis">${d.sin}</p>
+    <div class="botones"><button class="btn pri">${play}${d.estado==='resume'?'Continuar':'Reproducir'}</button><button class="btn sec">${info}Ficha</button></div>`;
+}
+function capas(cont) {
+  return datos.map((d,i) => { const c = document.createElement('div'); c.className = 'capa'; c.innerHTML = `<img class="fondo" src="${img(d.id,'Backdrop',1600)}" alt="">`; cont.appendChild(c); return c; });
+}
+function montar(raiz, extras) {
+  const escena = raiz.querySelector(extras.cont || '.escena');
+  const cs = capas(escena);
+  const tx = document.createElement('div'); tx.className = 'texto'; escena.appendChild(tx);
+  let i = 0, timer = null, pausa = false;
+  function ir(n) {
+    i = (n + datos.length) % datos.length;
+    cs.forEach((c,k) => c.classList.toggle('on', k === i));
+    tx.innerHTML = texto(datos[i]);
+    extras.alIr && extras.alIr(i);
+    clearTimeout(timer); if (!pausa) timer = setTimeout(() => ir(i+1), T);
+  }
+  raiz.querySelector('.marco').addEventListener('mouseenter', () => { pausa = true; clearTimeout(timer); raiz.classList.add('pausa'); });
+  raiz.querySelector('.marco').addEventListener('mouseleave', () => { pausa = false; ir(i+1); raiz.classList.remove('pausa'); });
+  return { ir };
+}
+document.documentElement.style.setProperty('--t', T + 'ms');
+
+/* A */
+(() => {
+  const r = document.getElementById('A'); const esc = r.querySelector('.escena');
+  const pts = document.createElement('div'); pts.className = 'puntos'; esc.appendChild(pts);
+  const bs = datos.map((d,k) => { const b = document.createElement('button'); b.onclick = () => m.ir(k); pts.appendChild(b); return b; });
+  const m = montar(r, { alIr: i => bs.forEach((b,k) => { b.classList.remove('on'); void b.offsetWidth; b.classList.toggle('on', k===i); }) });
+  m.ir(0);
+})();
+/* B */
+(() => {
+  const r = document.getElementById('B'); const car = r.querySelector('.carril'); const luz = r.querySelector('.luz');
+  const ms = datos.map((d,k) => { const e = document.createElement('div'); e.className = 'mini';
+    e.innerHTML = `<img src="${img(d.id,'Primary',200)}" alt=""><svg viewBox="0 0 88 125"><rect x="2" y="2" width="84" height="121" rx="13" fill="none" stroke="#f29a2e" stroke-width="2.5" pathLength="100" style="--per:100"/></svg>`;
+    e.onclick = () => m.ir(k); car.appendChild(e); return e; });
+  const m = montar(r, { cont:'.tarjeta', alIr: i => { luz.style.backgroundImage = `url(${img(datos[i].id,'Backdrop',400)})`;
+    ms.forEach((e,k) => { e.classList.remove('on'); const rc = e.querySelector('rect'); rc.style.animation='none'; void rc.offsetWidth; rc.style.animation=''; e.classList.toggle('on', k===i); }); } });
+  m.ir(0);
+})();
+/* C */
+(() => {
+  const r = document.getElementById('C'); const esc = r.querySelector('.escena'); const halo = r.querySelector('.halo');
+  const ruta = document.createElement('div'); ruta.className = 'ruta';
+  ruta.innerHTML = `<svg class="linea" viewBox="0 0 1000 120" preserveAspectRatio="none"><path d="M-20 110 Q 500 -10 1020 110" fill="none" stroke="rgb(255 255 255 / 16%)" stroke-width="1.5" stroke-dasharray="3 6"/></svg>`;
+  esc.appendChild(ruta);
+  const colores = ['#f29a2e','#e0533c','#2f7ea6','#5b4c9e','#8aa05a'];
+  const xs = [.14,.32,.5,.68,.86];
+  const es = datos.map((d,k) => { const x = xs[k]; const y = 110 - 4*120*x*(1-x) * 1.0; // misma curva
+    const e = document.createElement('div'); e.className = 'estrella'; e.style.left = (x*100)+'%'; e.style.top = Math.max(18, y-6)+'px';
+    e.innerHTML = `<div class="img"><img src="${img(d.id,'Backdrop',300)}" alt=""></div><div class="punto"></div>`; e.onclick = () => m.ir(k); ruta.appendChild(e); return e; });
+  const m = montar(r, { alIr: i => { halo.style.background = `radial-gradient(circle, ${colores[i]}55, transparent 65%)`; es.forEach((e,k) => e.classList.toggle('on', k===i)); } });
+  m.ir(0);
+})();
+function elegir(l) {
+  document.querySelectorAll('.opcion').forEach(o => o.classList.toggle('selected', o.id === l));
+  if (window.toggleSelect) { try { toggleSelect(document.getElementById(l)); } catch(e) {} }
+}
+</script>
+</body>
+</html>

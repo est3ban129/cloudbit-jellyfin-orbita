@@ -8,6 +8,14 @@
         "category": "General",
         "versions": [
             {
+                "version": "0.1.0.2",
+                "changelog": "Sin franja negra entre la cabecera y el carrusel.",
+                "targetAbi": "12.0.0.0",
+                "sourceUrl": "https://github.com/est3ban129/cloudbit-jellyfin-orbita/releases/download/v0.1.0.2/cloudbit-orbita_0.1.0.2.zip",
+                "checksum": "1443dd8e31811dd5079afb308a48c630",
+                "timestamp": "2026-12-04T11:34:45Z"
+            },
+            {
                 "version": "0.1.0.1",
                 "changelog": "Arreglada la lista de bibliotecas de la página de ajustes, que salía vacía.",
                 "targetAbi": "12.0.0.0",

@@ -27,7 +27,7 @@ public static class PaqueteWeb
     /// Gets the JS files, in the order they are concatenated (each one needs the previous).
     /// ventana.js (ES5) va el primero: el plugin de ventana existe aunque lo demás falle.
     /// </summary>
-    public static string[] OrdenJs { get; } = { "ventana.js", "seleccion.js", "datos.js", "carrusel.js", "arranque.js" };
+    public static string[] OrdenJs { get; } = { "ventana.js", "seleccion.js", "datos.js", "carrusel.js", "efectos.js", "arranque.js" };
 
     /// <summary>
     /// Concatena los JS en orden, cada uno con su marca y separados por salto de línea y punto y coma.

@@ -55,7 +55,7 @@ public class ControllerTests
     {
         var js = PaqueteWeb.ConstruirJs(typeof(Plugin).Assembly);
         var marcas = PaqueteWeb.OrdenJs.Select(f => js.IndexOf("/* " + f + " */", StringComparison.Ordinal)).ToArray();
-        Assert.Equal(new[] { "ventana.js", "seleccion.js", "datos.js", "carrusel.js", "arranque.js" }, PaqueteWeb.OrdenJs);
+        Assert.Equal(new[] { "ventana.js", "seleccion.js", "datos.js", "carrusel.js", "efectos.js", "arranque.js" }, PaqueteWeb.OrdenJs);
         Assert.All(marcas, i => Assert.True(i >= 0));
         Assert.True(marcas.SequenceEqual(marcas.OrderBy(i => i)), "orden: " + string.Join(",", marcas));
 
@@ -67,6 +67,7 @@ public class ControllerTests
             "window.CloudbitOrbitaLib.seleccion = api",
             "window.CloudbitOrbitaLib.datos = lib",
             "window.CloudbitOrbitaLib.carrusel",
+            "lib.efectos = {",
             "window.CloudbitOrbitaLib.arranque =",
         };
         var pos = trozos.Select(t => js.IndexOf(t, StringComparison.Ordinal)).ToArray();

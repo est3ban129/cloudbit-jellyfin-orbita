@@ -281,6 +281,17 @@ test('botones_y_textos', () => {
   assert.equal(raiz.porClase('cb-orbita__chip--nuevo').length, 2);
 });
 
+test('pelicula_nueva_ya_empezada_dice_continuar_y_mantiene_llego', () => {
+  const { raiz } = preparar([
+    D({ id: 'p', idFicha: 'p', tipo: 'pelicula', etiqueta: { texto: 'Llegó ayer', clase: 'nuevo' },
+      reproducir: { modo: 'reanudar', id: 'p', ticks: 9 } }),
+    D({ id: 'q', idFicha: 'q', tipo: 'pelicula', reproducir: { modo: 'empezar', id: 'q', ticks: 0 } }),
+  ]);
+  const pri = raiz.porClase('cb-orbita__btn--pri');
+  assert.deepEqual(pri.map((b) => b.textContent), ['Continuar', 'Reproducir']);
+  assert.equal(raiz.porClase('cb-orbita__chip--nuevo')[0].textContent, 'Llegó ayer');
+});
+
 test('fondo_con_la_url_de_imagen', () => {
   const { raiz } = preparar([D({ fondoDe: 'zz' })]);
   assert.equal(raiz.porClase('cb-orbita__fondo')[0].getAttribute('src'), 'Items/zz/Backdrop');

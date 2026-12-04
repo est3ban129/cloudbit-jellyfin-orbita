@@ -147,8 +147,97 @@ test('solo 4 series candidatas, únicas por SeriesId, ordenadas por fecha del ca
   ]));
   const r = await cargar(a, { ...AJ, Titulos: 10, IncluirAMedias: false }, AHORA);
   const eps = a.pedidas.filter((x) => x.includes('IncludeItemTypes=Episode') && x.includes('Recursive=true'));
-  assert.equal(eps.length, 4);
+  // Se enriquecen las 6 únicas (tope 8) y se quedan las 4 con el capítulo más nuevo.
+  assert.equal(eps.length, 6);
   assert.deepEqual(r.filter((d) => d.tipo === 'serie').map((d) => d.nombre), ['b', 'c', 'd', 'a']);
+});
+
+test('series de todas las bibliotecas: la más nueva de la segunda entra aunque la primera tenga 9', async () => {
+  const vistas = { Items: [
+    { Id: 'vp', CollectionType: 'movies' },
+    { Id: 'vk', Name: 'Infantil - Series', CollectionType: 'tvshows' },
+    { Id: 'vs', Name: 'Series de TV', CollectionType: 'tvshows' }] };
+  const infantil = [1, 2, 3, 4, 5, 6, 7, 8, 9].map((i) => season('tk' + i, 'k' + i, '2026-01-01T00:00:00Z'));
+  // k1 el más nuevo de Infantil (día 20), k9 el más viejo (día 12); n1 (Series de TV) el 3 de diciembre.
+  const fechas = { n1: '2026-12-03' };
+  for (let i = 1; i <= 9; i++) fechas['k' + i] = '2026-11-' + String(21 - i).padStart(2, '0');
+  const a = falso([
+    ['UserViews', vistas],
+    ['Items/Resume', { Items: [] }],
+    ['ParentId=vp', []],
+    ['ParentId=vk&', infantil],
+    ['ParentId=vs&', [season('tn1', 'n1', '2026-01-01T00:00:00Z')]],
+    ['Shows/NextUp', { Items: [] }],
+    ['Recursive=true', (ruta) => {
+      const id = /ParentId=(\w+)&Recursive/.exec(ruta)[1];
+      return { Items: [ep('e' + id, 1, fechas[id] + 'T09:00:00Z')] };
+    }]
+  ]);
+  const r = await cargar(a, { ...AJ, Titulos: 10, IncluirAMedias: false }, AHORA);
+  const eps = a.pedidas.filter((x) => x.includes('IncludeItemTypes=Episode') && x.includes('Recursive=true'));
+  assert.equal(eps.length, 8);
+  assert.deepEqual(r.filter((d) => d.tipo === 'serie').map((d) => d.nombre), ['n1', 'k1', 'k2', 'k3']);
+});
+
+test('series: candidatas intercaladas por posición en cada biblioteca antes de cortar a 8', async () => {
+  const vistas = { Items: [
+    { Id: 'va', CollectionType: 'tvshows' },
+    { Id: 'vb', CollectionType: 'tvshows' }] };
+  const lat = (pref) => [1, 2, 3, 4, 5, 6].map((i) => season('t' + pref + i, pref + i, '2026-01-01T00:00:00Z'));
+  const a = falso([
+    ['UserViews', vistas],
+    ['Items/Resume', { Items: [] }],
+    ['ParentId=va&', lat('a')],
+    ['ParentId=vb&', lat('b')],
+    ['Shows/NextUp', { Items: [] }],
+    ['Recursive=true', { Items: [] }]
+  ]);
+  await cargar(a, { ...AJ, IncluirAMedias: false }, AHORA);
+  const pedidas = a.pedidas.filter((x) => x.includes('Recursive=true'))
+    .map((x) => /ParentId=(\w+)&Recursive/.exec(x)[1]);
+  assert.deepEqual(pedidas, ['a1', 'b1', 'a2', 'b2', 'a3', 'b3', 'a4', 'b4']);
+});
+
+test('serie: completa géneros, edad, sinopsis y año con la ficha de la serie', async () => {
+  const a = falso(base([
+    ['ParentId=vs&', [season('t2', 'sA', '2026-05-01T00:00:00Z')]],
+    ['ParentId=sA', { Items: [ep('e1', 2, '2026-12-03T09:00:00Z')] }],
+    ['Shows/NextUp', { Items: [] }],
+    ['Items/sA?', { Id: 'sA', Type: 'Series', Genres: ['Drama', 'Crimen'], OfficialRating: 'ES-16',
+      Overview: 'Sinopsis de la serie', ProductionYear: 2020 }]
+  ]));
+  const s = (await cargar(a, AJ, AHORA)).find((d) => d.tipo === 'serie');
+  assert.ok(a.pedidas.some((x) => x.startsWith('Items/sA?') && x.includes('userId=u1')));
+  assert.deepEqual(s.chips, ['2020', 'Drama · Crimen', '16+']);
+  assert.equal(s.sinopsis, 'Sinopsis de la serie');
+});
+
+test('serie: la ficha de la serie no pisa lo que ya trae el ítem', async () => {
+  const t = { ...season('t2', 'sA', '2026-05-01T00:00:00Z'), Overview: 'Propia', ProductionYear: 2024, Genres: ['Comedia'] };
+  const a = falso(base([
+    ['ParentId=vs&', [t]],
+    ['ParentId=sA', { Items: [ep('e1', 2, '2026-12-03T09:00:00Z')] }],
+    ['Shows/NextUp', { Items: [] }],
+    ['Items/sA?', { Id: 'sA', Genres: ['Drama'], OfficialRating: 'ES-12', Overview: 'De la serie', ProductionYear: 2020 }]
+  ]));
+  const s = (await cargar(a, AJ, AHORA)).find((d) => d.tipo === 'serie');
+  assert.deepEqual(s.chips, ['2024', 'Comedia', '12+']);
+  assert.equal(s.sinopsis, 'Propia');
+});
+
+test('serie: si falla la ficha de la serie se queda con lo que hay', async () => {
+  const t = { ...season('t2', 'sA', '2026-05-01T00:00:00Z'), ProductionYear: 2024 };
+  const a = falso(base([
+    ['ParentId=vs&', [t]],
+    ['ParentId=sA', { Items: [ep('e1', 2, '2026-12-03T09:00:00Z')] }],
+    ['Shows/NextUp', { Items: [{ Id: 'sig' }] }],
+    ['Items/sA?', new Error('x')]
+  ]));
+  const s = (await cargar(a, AJ, AHORA)).find((d) => d.tipo === 'serie');
+  assert.deepEqual(s.chips, ['2024']);
+  assert.equal(s.sinopsis, '');
+  assert.equal(s.etiqueta.texto, 'Capítulo nuevo ayer');
+  assert.deepEqual(s.reproducir, { modo: 'siguienteCapitulo', id: 'sig', ticks: 0 });
 });
 
 test('películas de varias bibliotecas ordenadas por DateCreated descendente', async () => {

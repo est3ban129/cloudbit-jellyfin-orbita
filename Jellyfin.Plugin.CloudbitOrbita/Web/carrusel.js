@@ -110,7 +110,7 @@
     var pri = crear(doc, 'button', 'cb-orbita__btn cb-orbita__btn--pri');
     pri.setAttribute('type', 'button');
     pri.appendChild(icono(doc, PLAY));
-    pri.appendChild(crear(doc, 'span', null, d.tipo === 'aMedias' ? 'Continuar' : 'Reproducir'));
+    pri.appendChild(crear(doc, 'span', null, (d.tipo === 'aMedias' || (d.reproducir && d.reproducir.modo === 'reanudar')) ? 'Continuar' : 'Reproducir'));
     pri.addEventListener('click', function (e) {
       if (e && e.preventDefault) e.preventDefault();
       try { op.reproducir(d); } catch (err) { /* nada */ }

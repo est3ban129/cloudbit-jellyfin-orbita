@@ -12,6 +12,9 @@
     'ParentBackdropImageTags,ParentBackdropItemId,ParentLogoItemId,ParentLogoImageTag,DateCreated,UserData,' +
     'SeriesId,SeriesName,ParentIndexNumber,IndexNumber,ProductionYear';
   var MAX_SERIES = 4;
+  // Series que se enriquecen antes de quedarse con las MAX_SERIES más nuevas.
+  var MAX_CANDIDATAS = 8;
+  var CAMPOS_SERIE = 'Genres,OfficialRating,Overview,ProductionYear';
   var VENTANA_LOTE = 3 * 864e5;
 
   // Cualquier fallo (rechazo o excepción síncrona) pasa a null.
@@ -50,14 +53,28 @@
     return { nuevos: lote.length, temporadaNueva: temporadaNueva, fecha: nuevo.DateCreated };
   }
 
+  function idSerie(it) { return it.Type === 'Series' ? it.Id : (it.SeriesId || it.Id); }
+
+  function vacio(v) { return v == null || v === '' || (Array.isArray(v) && !v.length); }
+
+  // Completa con la ficha de la serie lo que le falte al ítem (Season/Episode de Latest).
+  function completarSerie(it, serie) {
+    if (!serie || typeof serie !== 'object') return;
+    ['Genres', 'OfficialRating', 'Overview', 'ProductionYear'].forEach(function (k) {
+      if (vacio(it[k]) && !vacio(serie[k])) it[k] = serie[k];
+    });
+  }
+
   function enriquecerSerie(api, it) {
     var uid = encodeURIComponent(api.userId);
-    var sid = encodeURIComponent(it.Type === 'Series' ? it.Id : (it.SeriesId || it.Id));
+    var sid = encodeURIComponent(idSerie(it));
     var pEps = seguro(api, 'Items?userId=' + uid + '&ParentId=' + sid +
       '&Recursive=true&IncludeItemTypes=Episode&SortBy=DateCreated&SortOrder=Descending' +
       '&Fields=DateCreated&Limit=200');
     var pSig = seguro(api, 'Shows/NextUp?userId=' + uid + '&SeriesId=' + sid + '&Limit=1&Fields=UserData');
-    return Promise.all([pEps, pSig]).then(function (r) {
+    var pSerie = seguro(api, 'Items/' + sid + '?userId=' + uid + '&Fields=' + CAMPOS_SERIE);
+    return Promise.all([pEps, pSig, pSerie]).then(function (r) {
+      completarSerie(it, r[2]);
       var nov = r[0] ? novedadDe(items(r[0])) : null;
       var sig = items(r[1])[0];
       if (nov) it.CbNovedad = nov;
@@ -67,6 +84,25 @@
       it.__orden = ms(nov ? nov.fecha : it.DateCreated);
       return it;
     });
+  }
+
+  // Series únicas de TODAS las bibliotecas tvshows, intercaladas por posición en su
+  // Latest (A#1, B#1, A#2, B#2…; Latest ya va del más nuevo al más viejo), hasta
+  // MAX_CANDIDATAS. La fecha real del capítulo más nuevo decide después.
+  function candidatasSeries(listas) {
+    var res = [], vistas = {};
+    var largo = listas.reduce(function (m, l) { return Math.max(m, l.length); }, 0);
+    for (var i = 0; i < largo && res.length < MAX_CANDIDATAS; i++) {
+      for (var j = 0; j < listas.length && res.length < MAX_CANDIDATAS; j++) {
+        var it = listas[j][i];
+        if (!it) continue;
+        var sid = idSerie(it);
+        if (vistas[sid]) continue;
+        vistas[sid] = true;
+        res.push(it);
+      }
+    }
+    return res;
   }
 
   function cargar(api, ajustes) {
@@ -99,20 +135,17 @@
 
     return Promise.all([pMedias, pLatest]).then(function (r) {
       var aMedias = items(r[0]);
-      var peliculas = [], candidatas = [], vistas = {};
+      var peliculas = [], listasSeries = [];
       r[1].forEach(function (l) {
         if (l.tipo === 'movies') peliculas = peliculas.concat(l.items);
-        else l.items.forEach(function (it) {
-          var sid = it.Type === 'Series' ? it.Id : (it.SeriesId || it.Id);
-          if (vistas[sid] || candidatas.length >= MAX_SERIES) return;
-          vistas[sid] = true;
-          candidatas.push(it);
-        });
+        else listasSeries.push(l.items);
       });
       peliculas.sort(function (a, b) { return ms(b.DateCreated) - ms(a.DateCreated); });
+      var candidatas = candidatasSeries(listasSeries);
       return Promise.all(candidatas.map(function (it) { return enriquecerSerie(api, it); }))
         .then(function (series) {
           series.sort(function (a, b) { return b.__orden - a.__orden; });
+          series = series.slice(0, MAX_SERIES);
           return seleccion.elegir({ aMedias: aMedias, peliculas: peliculas, series: series }, ajustes, ahora);
         });
     });

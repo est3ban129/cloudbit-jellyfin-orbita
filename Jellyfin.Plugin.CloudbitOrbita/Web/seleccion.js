@@ -32,17 +32,34 @@
     return m && +m[1] > 0 ? m[1] + '+' : null;
   }
 
-  // Día natural en Madrid como número de días (para restar fechas).
-  var fmtMadrid = new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit', day: '2-digit'
-  });
+  // Día natural en Madrid como número de días (para restar fechas). El formateador
+  // se crea al primer uso: si el navegador no conoce la zona, se usa el día local
+  // (nada lanza al cargar el script).
+  var fmtMadrid; // undefined = sin probar; null = no disponible
+  function formateador() {
+    if (fmtMadrid !== undefined) return fmtMadrid;
+    try {
+      fmtMadrid = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit', day: '2-digit'
+      });
+      if (typeof fmtMadrid.formatToParts !== 'function') fmtMadrid = null;
+    } catch (e) { fmtMadrid = null; }
+    return fmtMadrid;
+  }
   function diaMadrid(fecha) {
     if (fecha == null || fecha === '') return NaN;
     var f = aFecha(fecha);
     if (isNaN(f.getTime())) return NaN;
-    var p = {};
-    fmtMadrid.formatToParts(f).forEach(function (x) { p[x.type] = x.value; });
-    return Date.UTC(+p.year, +p.month - 1, +p.day) / 864e5;
+    var fmt = formateador();
+    if (fmt) {
+      try {
+        var p = {};
+        fmt.formatToParts(f).forEach(function (x) { p[x.type] = x.value; });
+        var n = Date.UTC(+p.year, +p.month - 1, +p.day) / 864e5;
+        if (!isNaN(n)) return n;
+      } catch (e) { /* al día local */ }
+    }
+    return Date.UTC(f.getFullYear(), f.getMonth(), f.getDate()) / 864e5;
   }
 
   // Devuelve null si alguna fecha no es válida (nunca lanza).
@@ -148,7 +165,9 @@
     d.chips = chips(it, true);
     var cuando = llegada(it.DateCreated, ahora);
     d.etiqueta = { texto: cuando ? 'Llegó ' + cuando : 'Novedad', clase: 'nuevo' };
-    d.reproducir = { modo: 'empezar', id: it.Id, ticks: 0 };
+    // Si ya la empezó (3.ª a medias o IncluirAMedias apagado), sigue donde iba.
+    var pos = (it.UserData && it.UserData.PlaybackPositionTicks) || 0;
+    d.reproducir = { modo: pos > 0 ? 'reanudar' : 'empezar', id: it.Id, ticks: pos };
     return d;
   }
 

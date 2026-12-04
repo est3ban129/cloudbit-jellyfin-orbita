@@ -163,3 +163,29 @@ test('a medias duplicado no gasta el tope de 2', () => {
   const r = elegir({ aMedias: [a, dup, b, c], peliculas: [], series: [] }, AJ, AHORA);
   assert.deepEqual(r.map((d) => d.id), [a.Id, b.Id]);
 });
+
+test('película nueva ya empezada: continúa desde su posición, sigue con «Llegó …»', () => {
+  const p = peli({ UserData: { PlaybackPositionTicks: 7 * 6e8 } });
+  const r = elegir({ aMedias: [], peliculas: [p], series: [] }, { ...AJ, IncluirAMedias: false }, AHORA)[0];
+  assert.deepEqual(r.reproducir, { modo: 'reanudar', id: p.Id, ticks: 7 * 6e8 });
+  assert.equal(r.etiqueta.texto, 'Llegó ayer');
+  assert.equal(r.tipo, 'pelicula');
+});
+
+test('película nueva sin UserData empieza en 0', () => {
+  const p = peli();
+  delete p.UserData;
+  const r = elegir({ aMedias: [], peliculas: [p], series: [] }, AJ, AHORA)[0];
+  assert.deepEqual(r.reproducir, { modo: 'empezar', id: p.Id, ticks: 0 });
+});
+
+test('sin zona horaria en Intl: carga sin lanzar y usa el día local', () => {
+  const codigo = fs.readFileSync(path.join(__dirname, '../../Jellyfin.Plugin.CloudbitOrbita/Web/seleccion.js'), 'utf8');
+  const IntlRoto = { DateTimeFormat: function () { throw new RangeError('sin zona'); } };
+  const window = {};
+  const vmod = require('node:vm');
+  assert.doesNotThrow(() => vmod.runInContext(codigo, vmod.createContext({ window, Intl: IntlRoto, Date, Math, String, Array, isNaN })));
+  const L = window.CloudbitOrbitaLib.seleccion;
+  assert.equal(L.llegada('2026-12-03T12:00:00Z', '2026-12-04T12:00:00Z'), 'ayer');
+  assert.equal(L.llegada('nada', '2026-12-04T12:00:00Z'), null);
+});

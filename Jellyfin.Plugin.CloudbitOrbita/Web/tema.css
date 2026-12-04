@@ -1,4 +1,4 @@
-/* Tema Órbita, copiado de est3ban129/cloudbit-jellyfin-theme@a91fffbe6fb5d439dab1bd0d0c8a00178b976ea0.
+/* Tema Órbita, copiado de est3ban129/cloudbit-jellyfin-theme@bb0d101f75c89849e2956b1d4dd243f5efaacbca.
    No se edita aquí: se cambia en ese repo y se trae con scripts/traer-tema.sh. */
 /* Órbita · Cloudbit para Jellyfin Web
    Mismos tokens que el panel (frontend/src/index.css): fondo azul noche,
@@ -234,7 +234,7 @@ body:has(:is(#moviesPage, #tvshowsPage):not(.hide)) header .MuiToolbar-dense .Mu
 /* Flechas de los carruseles: botones redondos del panel. Jellyfin baja el grupo
    .85em pensando en sus botones de 24 px; con los redondos se metían sobre la
    primera carátula. Sin ese relleno y a la altura del título caben enteros. */
-.emby-scrollbuttons { padding-top: 0; top: .3em; }
+.emby-scroller-container > .emby-scrollbuttons { padding-top: 0; top: .3em; }
 .emby-scrollbuttons-button {
   width: 30px;
   height: 30px;

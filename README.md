@@ -1,0 +1,65 @@
+# Cloudbit Órbita
+
+Plugin de Jellyfin 12 que añade a la portada un carrusel a pantalla ancha:
+«Sigue donde lo dejaste» (lo que tienes a medias, con el tiempo que queda) y
+lo recién llegado (títulos nuevos, capítulos nuevos, temporadas nuevas). Cada
+título se reproduce con «Continuar» o «Reproducir», o se abre con «Ficha».
+
+![Carrusel en escritorio](docs/capturas/beta-escritorio.jpg)
+
+![Carrusel en móvil](docs/capturas/beta-movil.jpg)
+
+## Instalación
+
+1. En Jellyfin: Panel de control → Plugins → Repositorios → **+**.
+2. Pega esta URL (el nombre lo eliges tú):
+
+   ```
+   https://raw.githubusercontent.com/est3ban129/cloudbit-jellyfin-orbita/main/manifest.json
+   ```
+
+3. Catálogo → **Cloudbit Orbita** → Instalar.
+4. Reinicia Jellyfin.
+
+## Ajustes
+
+Panel de control → Plugins → Cloudbit Orbita:
+
+- Carrusel encendido o apagado (por defecto, encendido).
+- Número de títulos: de 3 a 10 (por defecto, 6).
+- Segundos por título: de 4 a 20 (por defecto, 7).
+- Incluir series a medias (por defecto, sí; entran como máximo 2).
+- Bibliotecas excluidas (por defecto, ninguna).
+
+## Dónde se ve
+
+Solo en los clientes que ejecutan jellyfin-web: el navegador, la aplicación de
+escritorio y las de Android que usan la interfaz web. No aparece en Tizen,
+Android TV, Swiftfin, Infuse, Findroid ni Roku.
+
+## Qué hace y qué no
+
+- No escribe nada en los ficheros de jellyfin-web: el script se añade al vuelo
+  en la respuesta de `index.html`, y si algo falla se sirve la respuesta
+  original de Jellyfin sin carrusel.
+- No llama a ningún servicio externo: todo sale de tu propio servidor.
+
+## Compilar
+
+No hace falta el SDK de .NET en el equipo: `scripts/dotnet.sh` lo ejecuta en
+Docker.
+
+```
+scripts/empaquetar.sh 0.1.0.0 "Descripción de los cambios"
+```
+
+Comprueba que la versión coincide con `Directory.Build.props` y que el árbol
+está limpio, pasa las pruebas, compila, genera `artifacts/cloudbit-orbita_<versión>.zip`
+(solo el DLL) y añade la versión a `manifest.json`. Con `PUBLICAR=1` crea además
+la release en GitHub y sube el manifiesto.
+
+## Licencia
+
+GPL-3.0, ver [LICENSE](LICENSE). La técnica de inyectar el script al vuelo
+sigue la de [StreamLimiter](https://github.com/JellyboxAD/Jellyfin.Plugin.StreamLimit)
+(JellyboxAD, GPL-3).

@@ -1,0 +1,442 @@
+{
+ "resume": [
+  {
+   "Name": "Ready or Not",
+   "Id": "9cc2a6701bba9226a073c56cdb5ceb3b",
+   "Type": "Episode",
+   "SeriesName": "All American: Homecoming",
+   "SeriesId": "f73a26805a5f0e67f141f36042f21955",
+   "SeasonId": "7277d9eb0c3a4fb7799915c359dafc4c",
+   "SeasonName": "Temporada 3",
+   "IndexNumber": 1,
+   "ParentIndexNumber": 3,
+   "Overview": "Simone is concerned about changes taking place at Bringston and wants to bring attention t",
+   "Genres": [],
+   "ProviderIds": {
+    "Imdb": "tt28259034",
+    "Tmdb": "5317456",
+    "Tvdb": "10477850"
+   },
+   "RunTimeTicks": 23850000000,
+   "ImageTags": {
+    "Primary": "x"
+   },
+   "BackdropImageTags": [],
+   "ParentBackdropImageTags": [
+    "x"
+   ],
+   "ParentBackdropItemId": "f73a26805a5f0e67f141f36042f21955",
+   "ParentLogoItemId": "f73a26805a5f0e67f141f36042f21955",
+   "ParentLogoImageTag": "454ffd8b6c5703254506d05ca8250601",
+   "DateCreated": "2024-07-17T06:05:34.0000000Z",
+   "UserData": {
+    "PlaybackPositionTicks": 3123274800,
+    "PlayedPercentage": 13.095491823899371,
+    "Played": false
+   },
+   "ProductionYear": 2024
+  },
+  {
+   "Name": "La Odisea",
+   "Id": "7744e663935de31f26bce066c5ddff3c",
+   "Type": "Movie",
+   "Overview": "Tras la caída de Troya, el legendario rey de Ítaca, Odiseo, emprende un largo y peligroso ",
+   "Genres": [
+    "Aventura",
+    "Acción",
+    "Fantasía"
+   ],
+   "OfficialRating": "ES-16",
+   "ProviderIds": {
+    "Imdb": "tt33764258",
+    "Tmdb": "1368337",
+    "Tvdb": "362547"
+   },
+   "RunTimeTicks": 103556800000,
+   "ImageTags": {
+    "Primary": "x",
+    "Logo": "x",
+    "Thumb": "x"
+   },
+   "BackdropImageTags": [
+    "x"
+   ],
+   "DateCreated": "2026-11-17T16:33:21.0000000Z",
+   "UserData": {
+    "PlaybackPositionTicks": 11281269248,
+    "PlayedPercentage": 10.893798618729045,
+    "Played": false
+   },
+   "ProductionYear": 2026
+  },
+  {
+   "Name": "La otra madre",
+   "Id": "8894932aca1e630b9201e450810173a9",
+   "Type": "Movie",
+   "Overview": "Bela, una niña de 8 años que vive en un hogar con problemas matrimoniales, enfrenta a una ",
+   "Genres": [
+    "Terror"
+   ],
+   "OfficialRating": "ES-16",
+   "ProviderIds": {
+    "Imdb": "tt36586020",
+    "Tmdb": "1400837"
+   },
+   "RunTimeTicks": 56571200000,
+   "ImageTags": {
+    "Primary": "x",
+    "Thumb": "x",
+    "Logo": "x"
+   },
+   "BackdropImageTags": [
+    "x"
+   ],
+   "DateCreated": "2026-11-11T15:18:45.0000000Z",
+   "UserData": {
+    "PlaybackPositionTicks": 49813512044,
+    "PlayedPercentage": 88.05454373249994,
+    "Played": false
+   },
+   "ProductionYear": 2026
+  },
+  {
+   "Name": "The Furious",
+   "Id": "3553d55df24a810cde702a35f4c335e6",
+   "Type": "Movie",
+   "Overview": "Rainy, hija del experto en artes marciales Wang Wei, es secuestrada por una red de tráfico",
+   "Genres": [
+    "Acción",
+    "Crimen",
+    "Suspense"
+   ],
+   "OfficialRating": "ES-18",
+   "ProviderIds": {
+    "Imdb": "tt33311069",
+    "Tmdb": "1280738",
+    "Tvdb": "375510"
+   },
+   "RunTimeTicks": 67922240000,
+   "ImageTags": {
+    "Primary": "x",
+    "Thumb": "x",
+    "Logo": "x"
+   },
+   "BackdropImageTags": [
+    "x"
+   ],
+   "DateCreated": "2026-11-04T09:17:11.0000000Z",
+   "UserData": {
+    "PlaybackPositionTicks": 11652890596,
+    "PlayedPercentage": 17.156222462627852,
+    "Played": false
+   },
+   "ProductionYear": 2026
+  }
+ ],
+ "latestMovies": [
+  {
+   "Name": "La tortuga roja",
+   "Id": "d414c4b9784f80466c750d7e0d16bc1c",
+   "Type": "Movie",
+   "Overview": "Historia muda sobre un náufrago en una isla tropical desierta poblada de tortugas, cangrej",
+   "Genres": [
+    "Animación",
+    "Drama",
+    "Fantasía",
+    "Familia"
+   ],
+   "OfficialRating": "APTA",
+   "ProviderIds": {
+    "Imdb": "tt3666024",
+    "Tmdb": "337703",
+    "Tvdb": "8097"
+   },
+   "RunTimeTicks": 48457280000,
+   "ImageTags": {
+    "Logo": "x",
+    "Thumb": "x",
+    "Primary": "x"
+   },
+   "BackdropImageTags": [
+    "x"
+   ],
+   "DateCreated": "2026-11-27T15:16:01.0000000Z",
+   "UserData": {
+    "PlaybackPositionTicks": 0,
+    "Played": false
+   },
+   "ProductionYear": 2016
+  },
+  {
+   "Name": "Overlord: El reino sagrado",
+   "Id": "c90b779de53891395cebc4e675955b1c",
+   "Type": "Movie",
+   "Overview": "Después de doce años de jugar a su juego MMORPG favorito, Momonga inicia sesión por última",
+   "Genres": [
+    "Acción",
+    "Aventura",
+    "Animación",
+    "Fantasía"
+   ],
+   "OfficialRating": "ES-16",
+   "ProviderIds": {
+    "Imdb": "tt14603848",
+    "Tmdb": "1014505",
+    "TmdbCollection": "499270",
+    "Tvdb": "339383"
+   },
+   "RunTimeTicks": 79697920000,
+   "ImageTags": {
+    "Art": "x",
+    "Logo": "x",
+    "Primary": "x",
+    "Disc": "x",
+    "Thumb": "x"
+   },
+   "BackdropImageTags": [
+    "x"
+   ],
+   "DateCreated": "2026-11-27T14:48:21.0000000Z",
+   "UserData": {
+    "PlaybackPositionTicks": 0,
+    "Played": false
+   },
+   "ProductionYear": 2024
+  },
+  {
+   "Name": "One Piece: Strong World",
+   "Id": "8a66873bbf64b7eaf3f99a617cb2c2e0",
+   "Type": "Movie",
+   "Overview": "Shiki \"El León Dorado\" que desea traer el infierno a la Tierra es el unico hombre que ha e",
+   "Genres": [
+    "Animación",
+    "Fantasía",
+    "Aventura"
+   ],
+   "ProviderIds": {
+    "Imdb": "tt1485763",
+    "Tmdb": "41498",
+    "TmdbCollection": "23456"
+   },
+   "RunTimeTicks": 69379840000,
+   "ImageTags": {
+    "Disc": "x",
+    "Thumb": "x",
+    "Primary": "x",
+    "Logo": "x"
+   },
+   "BackdropImageTags": [
+    "x"
+   ],
+   "DateCreated": "2026-11-27T09:53:39.488Z",
+   "UserData": {
+    "PlaybackPositionTicks": 0,
+    "Played": false
+   },
+   "ProductionYear": 2010
+  },
+  {
+   "Name": "Mind Game",
+   "Id": "38d0c40d773e9b60d4db49316196d5cf",
+   "Type": "Movie",
+   "Overview": "\"Mindgame\" es un surrealista cóctel audiovisual, catálogo de cuántas técnicas de animación",
+   "Genres": [
+    "Animación",
+    "Romance",
+    "Comedia",
+    "Drama",
+    "Fantasía",
+    "Aventura"
+   ],
+   "ProviderIds": {
+    "Imdb": "tt0452039",
+    "Tmdb": "21712",
+    "Tvdb": "10542"
+   },
+   "RunTimeTicks": 61980160000,
+   "ImageTags": {
+    "Primary": "x",
+    "Logo": "x",
+    "Art": "x",
+    "Thumb": "x"
+   },
+   "BackdropImageTags": [
+    "x"
+   ],
+   "DateCreated": "2026-11-27T09:22:23.0000000Z",
+   "UserData": {
+    "PlaybackPositionTicks": 0,
+    "Played": false
+   },
+   "ProductionYear": 2004
+  }
+ ],
+ "latestEpisodes": [
+  {
+   "Name": "S.A.C. 2nd GIG",
+   "Id": "0260b1389967d95dd8890dcdefb8c39e",
+   "Type": "Season",
+   "SeriesName": "Ghost in the Shell: Stand Alone Complex",
+   "SeriesId": "0d156f05c86cdb89520e967e02aa88ae",
+   "IndexNumber": 2,
+   "Overview": "Poco después de los incidentes de ?El hombre que ríe?, la Mayor Kusanagi y el resto de la ",
+   "Genres": [],
+   "ProviderIds": {
+    "Tmdb": "3088",
+    "Tvdb": "6358"
+   },
+   "ImageTags": {
+    "Primary": "x"
+   },
+   "BackdropImageTags": [],
+   "ParentBackdropImageTags": [
+    "x"
+   ],
+   "ParentBackdropItemId": "0d156f05c86cdb89520e967e02aa88ae",
+   "ParentLogoItemId": "0d156f05c86cdb89520e967e02aa88ae",
+   "ParentLogoImageTag": "d3ab944c28b136491ae4029406b2a784",
+   "DateCreated": "2026-05-21T21:25:42.0000000Z",
+   "UserData": {
+    "PlaybackPositionTicks": 0,
+    "PlayedPercentage": 0,
+    "UnplayedItemCount": 26,
+    "Played": false
+   },
+   "ProductionYear": 2004
+  },
+  {
+   "Name": "Temporada 2",
+   "Id": "c63bec2d225cde837bbbb82edd8fcb0c",
+   "Type": "Season",
+   "SeriesName": "異修羅",
+   "SeriesId": "fdbfc0dfa1aea676a4659d52836d6950",
+   "IndexNumber": 2,
+   "Genres": [],
+   "ProviderIds": {
+    "Tmdb": "385149",
+    "Tvdb": "2118748"
+   },
+   "ImageTags": {
+    "Primary": "x"
+   },
+   "BackdropImageTags": [],
+   "ParentBackdropImageTags": [
+    "x"
+   ],
+   "ParentBackdropItemId": "fdbfc0dfa1aea676a4659d52836d6950",
+   "ParentLogoItemId": "fdbfc0dfa1aea676a4659d52836d6950",
+   "ParentLogoImageTag": "b2b374dec9c9d3e3d2533b51cbcc7f9e",
+   "DateCreated": "2026-11-27T20:34:00.0000000Z",
+   "UserData": {
+    "PlaybackPositionTicks": 0,
+    "PlayedPercentage": 0,
+    "UnplayedItemCount": 11,
+    "Played": false
+   },
+   "ProductionYear": 2025
+  },
+  {
+   "Name": "Temporada 3",
+   "Id": "567d5fc37cb4ab46d17a394f2ef365be",
+   "Type": "Season",
+   "SeriesName": "MF Ghost",
+   "SeriesId": "1c4c3858fb4628dbf3f381ab885319c2",
+   "IndexNumber": 3,
+   "Genres": [],
+   "ProviderIds": {
+    "Tvdb": "2162904"
+   },
+   "ImageTags": {
+    "Primary": "x"
+   },
+   "BackdropImageTags": [],
+   "ParentBackdropImageTags": [
+    "x"
+   ],
+   "ParentBackdropItemId": "1c4c3858fb4628dbf3f381ab885319c2",
+   "ParentLogoItemId": "1c4c3858fb4628dbf3f381ab885319c2",
+   "ParentLogoImageTag": "0898365af0f3931092ad91dedea3172d",
+   "DateCreated": "2026-11-27T18:45:08.0000000Z",
+   "UserData": {
+    "PlaybackPositionTicks": 0,
+    "PlayedPercentage": 0,
+    "UnplayedItemCount": 13,
+    "Played": false
+   }
+  },
+  {
+   "Name": "Dragon Ball Super: Beerus",
+   "Id": "5fae0eea2c81c0c85d573c34b81d2057",
+   "Type": "Series",
+   "Overview": "Edición «mejorada» de Dragon Ball Super que incluye una gran cantidad de escenas nuevas y ",
+   "Genres": [
+    "Fantasy",
+    "Adventure",
+    "Action",
+    "Anime",
+    "Martial Arts"
+   ],
+   "OfficialRating": "12+",
+   "ProviderIds": {
+    "Imdb": "tt39395275",
+    "Tmdb": "312359",
+    "Tvdb": "473154"
+   },
+   "RunTimeTicks": 13800000000,
+   "ImageTags": {
+    "Banner": "x",
+    "Thumb": "x",
+    "Logo": "x",
+    "Primary": "x"
+   },
+   "BackdropImageTags": [
+    "x"
+   ],
+   "DateCreated": "2026-11-09T15:03:13.0000000Z",
+   "UserData": {
+    "PlaybackPositionTicks": 0,
+    "PlayedPercentage": 0,
+    "UnplayedItemCount": 7,
+    "Played": false
+   },
+   "ProductionYear": 2026
+  }
+ ],
+ "nextUp": [
+  {
+   "Name": "Sección 9 de Seguridad Pública",
+   "Id": "51d1974529f58fa4c3f44ccd111fcff3",
+   "Type": "Episode",
+   "SeriesName": "Ghost in the Shell: Stand Alone Complex",
+   "SeriesId": "0d156f05c86cdb89520e967e02aa88ae",
+   "SeasonId": "aadabdf5ecd387eb9746436f9316cfa6",
+   "SeasonName": "Stand Alone Complex (S.A.C.)",
+   "IndexNumber": 1,
+   "ParentIndexNumber": 1,
+   "Overview": "La Sección 9 de Seguridad Pública está encargada de resolver un secuestro en un local llev",
+   "Genres": [],
+   "ProviderIds": {
+    "Imdb": "tt0795829",
+    "Tmdb": "56479",
+    "Tvdb": "127265"
+   },
+   "RunTimeTicks": 15724160000,
+   "ImageTags": {
+    "Primary": "x"
+   },
+   "BackdropImageTags": [],
+   "ParentBackdropImageTags": [
+    "x"
+   ],
+   "ParentBackdropItemId": "0d156f05c86cdb89520e967e02aa88ae",
+   "ParentLogoItemId": "0d156f05c86cdb89520e967e02aa88ae",
+   "ParentLogoImageTag": "d3ab944c28b136491ae4029406b2a784",
+   "DateCreated": "2026-11-27T07:18:33.0000000Z",
+   "UserData": {
+    "PlaybackPositionTicks": 0,
+    "Played": false
+   },
+   "ProductionYear": 2002
+  }
+ ]
+}

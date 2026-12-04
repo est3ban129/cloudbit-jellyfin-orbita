@@ -1,0 +1,134 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const S = require('../../Jellyfin.Plugin.CloudbitOrbita/web/seleccion.js');
+const { duracion, quedan, edad, llegada, etiquetaSerie, elegir } = S;
+
+const F = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'beta.json'), 'utf8'));
+const clon = (o) => JSON.parse(JSON.stringify(o));
+const AJ = { Activado: true, Titulos: 6, Segundos: 7, IncluirAMedias: true, BibliotecasExcluidas: [] };
+const AHORA = '2026-12-04T10:00:00Z';
+
+let n = 0;
+const peli = (extra = {}) => { n++; return Object.assign({
+  Id: 'p' + n, Type: 'Movie', Name: 'Peli ' + n, ProviderIds: { Tmdb: 'T' + n },
+  BackdropImageTags: ['x'], ImageTags: { Logo: 'x' }, RunTimeTicks: 100 * 6e8,
+  DateCreated: '2026-12-03T09:00:00Z', UserData: { PlaybackPositionTicks: 0 } }, extra); };
+const medias = (extra = {}) => { const p = peli(extra); p.UserData = { PlaybackPositionTicks: 20 * 6e8, PlayedPercentage: 20 }; return p; };
+const serie = (extra = {}) => { n++; return Object.assign({
+  Id: 's' + n, Type: 'Series', Name: 'Serie ' + n, ProviderIds: { Tmdb: 'S' + n },
+  BackdropImageTags: ['x'], ImageTags: { Logo: 'x' },
+  CbNovedad: { nuevos: 1, temporadaNueva: null, fecha: '2026-12-03T09:00:00Z' },
+  CbSiguiente: { id: 'ep' + n, ticks: 0 } }, extra); };
+
+test('duracion', () => { assert.equal(duracion(173 * 6e8), '2 h 53 min'); assert.equal(duracion(45 * 6e8), '45 min'); });
+test('quedan', () => assert.equal(quedan(113 * 6e8, 19 * 6e8), 'Quedan 1 h 34 min'));
+test('edad', () => {
+  assert.equal(edad('ES-16'), '16+'); assert.equal(edad('12+'), '12+'); assert.equal(edad('TV-Y7'), '7+');
+  for (const r of ['ES-TP', 'TP', 'APTA', 'G', 'TV-G', 'TV-Y']) assert.equal(edad(r), 'TP');
+  assert.equal(edad(undefined), null); assert.equal(edad('NR'), null);
+});
+test('llegada', () => {
+  assert.equal(llegada('2026-12-04T01:00:00Z', AHORA), 'hoy');
+  assert.equal(llegada('2026-12-03T09:00:00Z', AHORA), 'ayer');
+  assert.equal(llegada('2026-11-30T09:00:00Z', AHORA), 'hace 4 días');
+  // medianoche de Madrid (UTC+1 en invierno): 23:30Z del 3 ya es 4 en Madrid
+  assert.equal(llegada('2026-12-03T23:30:00Z', AHORA), 'hoy');
+});
+test('etiquetaSerie', () => {
+  assert.equal(etiquetaSerie({ nuevos: 1, temporadaNueva: null, fecha: '2026-12-03T09:00:00Z' }, AHORA), 'Capítulo nuevo ayer');
+  assert.equal(etiquetaSerie({ nuevos: 3, temporadaNueva: null, fecha: '2026-12-03T09:00:00Z' }, AHORA), '3 capítulos nuevos');
+  assert.equal(etiquetaSerie({ nuevos: 8, temporadaNueva: 3, fecha: '2026-12-03T09:00:00Z' }, AHORA), 'Temporada 3 nueva');
+});
+
+test('elegir: máximo 2 a medias y total de ajustes', () => {
+  const aMedias = [1, 2, 3, 4].map(() => medias());
+  const peliculas = [1, 2, 3, 4, 5].map(() => peli());
+  const series = [1, 2, 3, 4, 5].map(() => serie());
+  const r = elegir({ aMedias, peliculas, series }, AJ, AHORA);
+  assert.deepEqual(r.map((d) => d.tipo), ['aMedias', 'aMedias', 'pelicula', 'serie', 'pelicula', 'serie']);
+  assert.equal(r[0].id, aMedias[0].Id); assert.equal(r[1].id, aMedias[1].Id);
+  assert.equal(r[2].id, peliculas[0].Id); assert.equal(r[3].id, series[0].Id);
+});
+test('elegir: sin a medias si IncluirAMedias=false', () => {
+  const r = elegir({ aMedias: [medias()], peliculas: [peli()], series: [serie()] }, { ...AJ, IncluirAMedias: false }, AHORA);
+  assert.deepEqual(r.map((d) => d.tipo), ['pelicula', 'serie']);
+});
+test('elegir: quita duplicados por TMDB (misma peli en HD y 4K)', () => {
+  const a = peli({ ProviderIds: { Tmdb: '77' } }), b = peli({ ProviderIds: { Tmdb: '77' } });
+  const r = elegir({ aMedias: [], peliculas: [a, b, peli()], series: [] }, AJ, AHORA);
+  assert.equal(r.length, 2); assert.equal(r[0].id, a.Id);
+});
+test('elegir: duplicado cae a Imdb y luego a Id', () => {
+  const a = peli({ ProviderIds: { Imdb: 'tt1' } }), b = peli({ ProviderIds: { Imdb: 'tt1' } });
+  const c = peli({ ProviderIds: {}, Id: 'x' }), d = peli({ ProviderIds: {}, Id: 'x' });
+  assert.equal(elegir({ aMedias: [], peliculas: [a, b, c, d], series: [] }, AJ, AHORA).length, 2);
+});
+test('elegir: episodio a medias tapa a su serie nueva', () => {
+  const ep = clon(F.resume[0]);
+  const sNueva = serie({ Id: ep.SeriesId, ProviderIds: { Tmdb: 'otra' } });
+  const sTemp = clon(F.latestEpisodes[0]); sTemp.SeriesId = ep.SeriesId;
+  sTemp.CbNovedad = { nuevos: 2, temporadaNueva: null, fecha: AHORA };
+  const r = elegir({ aMedias: [ep], peliculas: [], series: [sNueva, sTemp] }, AJ, AHORA);
+  assert.equal(r.length, 1); assert.equal(r[0].tipo, 'aMedias');
+});
+test('elegir: no usa el Tmdb de una temporada/episodio como clave de serie', () => {
+  const a = serie({ Id: 'A', ProviderIds: { Tmdb: '5' } });
+  const t = clon(F.latestEpisodes[0]); t.ProviderIds = { Tmdb: '5' }; t.SeriesId = 'B';
+  assert.equal(elegir({ aMedias: [], peliculas: [], series: [a, t] }, AJ, AHORA).length, 2);
+});
+test('elegir: descarta sin fondo', () => {
+  const sin = peli({ BackdropImageTags: [] });
+  const r = elegir({ aMedias: [], peliculas: [sin, peli()], series: [] }, AJ, AHORA);
+  assert.equal(r.length, 1); assert.notEqual(r[0].id, sin.Id);
+});
+test('elegir: descarta sin fondo propio ni del padre, acepta el del padre', () => {
+  const t = clon(F.latestEpisodes[0]); const t2 = clon(t); t2.ParentBackdropImageTags = []; t2.SeriesId = 'zz';
+  const r = elegir({ aMedias: [], peliculas: [], series: [t2, t] }, AJ, AHORA);
+  assert.equal(r.length, 1); assert.equal(r[0].id, t.Id);
+});
+test('elegir_sin_titulos_devuelve_vacio', () => assert.deepEqual(elegir({ aMedias: [], peliculas: [], series: [] }, AJ), []));
+test('elegir: sigue alternando cuando una lista se acaba', () => {
+  const r = elegir({ aMedias: [], peliculas: [peli()], series: [serie(), serie(), serie()] }, AJ, AHORA);
+  assert.deepEqual(r.map((d) => d.tipo), ['pelicula', 'serie', 'serie', 'serie']);
+});
+
+test('diapositiva de episodio a medias: nombre de serie y subtítulo T·E', () => {
+  const r = elegir({ aMedias: [F.resume[0]], peliculas: [], series: [] }, AJ, AHORA)[0];
+  assert.equal(r.tipo, 'aMedias'); assert.equal(r.nombre, 'All American: Homecoming');
+  assert.equal(r.subtitulo, 'T3 · E1 — Ready or Not');
+  assert.equal(r.idFicha, F.resume[0].Id);
+  assert.equal(r.fondoDe, F.resume[0].ParentBackdropItemId);
+  assert.equal(r.logoDe, F.resume[0].ParentBackdropItemId.length ? F.resume[0].ParentLogoItemId : null);
+  assert.equal(r.etiqueta.texto, 'Sigue donde lo dejaste'); assert.equal(r.etiqueta.clase, 'marca');
+  assert.equal(Math.round(r.progreso), 13); assert.equal(r.resto, 'Quedan 35 min');
+  assert.deepEqual(r.reproducir, { modo: 'reanudar', id: F.resume[0].Id, ticks: 3123274800 });
+  assert.deepEqual(r.chips, ['2024', '40 min']);
+});
+test('diapositiva de película nueva', () => {
+  const r = elegir({ aMedias: [], peliculas: [F.latestMovies[0]], series: [] }, AJ, '2026-11-28T10:00:00Z')[0];
+  assert.equal(r.tipo, 'pelicula'); assert.equal(r.nombre, 'La tortuga roja');
+  assert.equal(r.etiqueta.texto, 'Llegó ayer'); assert.equal(r.etiqueta.clase, 'nuevo');
+  assert.equal(r.subtitulo, null); assert.equal(r.progreso, null); assert.equal(r.resto, null);
+  assert.equal(r.logoDe, F.latestMovies[0].Id); assert.equal(r.fondoDe, F.latestMovies[0].Id);
+  assert.deepEqual(r.reproducir, { modo: 'empezar', id: F.latestMovies[0].Id, ticks: 0 });
+  assert.deepEqual(r.chips, ['2016', 'Animación · Drama', '1 h 21 min', 'TP']);
+  assert.ok(r.sinopsis.startsWith('Historia muda'));
+});
+test('diapositiva de temporada nueva y de serie', () => {
+  const t = clon(F.latestEpisodes[0]);
+  t.CbNovedad = { nuevos: 8, temporadaNueva: 2, fecha: '2026-12-03T09:00:00Z' };
+  t.CbSiguiente = { id: 'sig1', ticks: 0 };
+  const sr = clon(F.latestEpisodes[3]); // Series con fondo propio, sin CbNovedad
+  const r = elegir({ aMedias: [], peliculas: [], series: [t, sr] }, AJ, AHORA);
+  assert.equal(r[0].nombre, 'Ghost in the Shell: Stand Alone Complex');
+  assert.equal(r[0].subtitulo, null);
+  assert.equal(r[0].idFicha, t.SeriesId); assert.equal(r[0].fondoDe, t.ParentBackdropItemId);
+  assert.equal(r[0].logoDe, t.ParentLogoItemId);
+  assert.equal(r[0].etiqueta.texto, 'Temporada 2 nueva'); assert.equal(r[0].etiqueta.clase, 'nuevo');
+  assert.deepEqual(r[0].reproducir, { modo: 'siguienteCapitulo', id: 'sig1', ticks: 0 });
+  assert.equal(r[1].nombre, sr.Name); assert.equal(r[1].idFicha, sr.Id); assert.equal(r[1].fondoDe, sr.Id);
+  assert.equal(r[1].etiqueta.texto, 'Novedad'); assert.equal(r[1].reproducir, null);
+  assert.ok(!r[1].chips.some((c) => /min|h$/.test(c)));
+});

@@ -33,6 +33,17 @@ public class InyeccionTests
     }
 
     [Fact]
+    public void Index_InicioSinFin_ConservaElResto()
+    {
+        var roto = "<html><head><!-- BEGIN Jellyfin.Plugin.CloudbitOrbita -->\n<title>x</title></head><body>cuerpo</body></html>";
+        var r = Inyeccion.AnadirAIndex(roto);
+        Assert.Contains("<title>x</title>", r);
+        Assert.EndsWith("</head><body>cuerpo</body></html>", r);
+        Assert.Contains(Inyeccion.Fin, r);
+        Assert.Equal(r, Inyeccion.AnadirAIndex(r));
+    }
+
+    [Fact]
     public void Index_HeadEnMayusculas()
     {
         var r = Inyeccion.AnadirAIndex("<HEAD></HEAD><body></body>");
@@ -50,7 +61,9 @@ public class InyeccionTests
     public void Config_AnadeUnaVez()
     {
         var j = "{\"themes\":[],\"plugins\":[\"htmlVideoPlayer/plugin\",\"WebGPUPlayer\"]}";
-        var r = Inyeccion.AnadirAConfig(Inyeccion.AnadirAConfig(j)!)!;
+        var primera = Inyeccion.AnadirAConfig(j)!;
+        Assert.Null(Inyeccion.AnadirAConfig(primera));
+        var r = primera;
         var p = JsonDocument.Parse(r).RootElement.GetProperty("plugins").EnumerateArray().Select(e => e.GetString()).ToArray();
         Assert.Equal(new[] { "htmlVideoPlayer/plugin", "WebGPUPlayer", "CloudbitOrbita" }, p);
         Assert.True(JsonDocument.Parse(r).RootElement.TryGetProperty("themes", out _));

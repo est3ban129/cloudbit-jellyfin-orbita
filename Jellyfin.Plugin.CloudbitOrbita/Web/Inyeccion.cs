@@ -78,14 +78,15 @@ public static class Inyeccion
             {
                 if (p is JsonValue v && v.TryGetValue<string>(out var s) && s == NombreVentana)
                 {
-                    return obj.ToJsonString();
+                    // Ya está: no hay nada que cambiar, se sirve el original.
+                    return null;
                 }
             }
 
             plugins.Add(NombreVentana);
             return obj.ToJsonString();
         }
-        catch (JsonException)
+        catch (Exception)
         {
             return null;
         }
@@ -134,10 +135,14 @@ public static class Inyeccion
             var fin = html.IndexOf(Fin, ini, StringComparison.Ordinal);
             if (fin < 0)
             {
-                return html.Substring(0, ini).TrimEnd();
+                // Marca suelta sin cierre: se quita solo ella, nunca el resto de la página.
+                fin = ini + Inicio.Length;
+            }
+            else
+            {
+                fin += Fin.Length;
             }
 
-            fin += Fin.Length;
             if (fin < html.Length && html[fin] == '\n')
             {
                 fin++;

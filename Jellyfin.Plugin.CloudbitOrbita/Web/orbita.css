@@ -35,6 +35,16 @@
    sí llega (el tema, que viene con la marca, aparece más tarde). Logo cb del panel
    sobre el fondo del tema en vez del de Jellyfin. */
 body:has(> #reactRoot > .splashLogo) { background-color: #070b12; }
+/* Logo cb también en la cabecera, desde aquí y no solo desde el tema: esta hoja
+   está antes del primer pintado y el tema llega después (salía un instante el de
+   Jellyfin). Más específica que la del tema para que no la reemplace por la del CDN. */
+html body header.MuiAppBar-root .MuiStack-root > a.MuiButton-sizeLarge .MuiButton-startIcon img {
+  content: url("logo.png");
+  height: 1.75em;
+  width: auto;
+  max-height: none !important;
+  max-width: none !important;
+}
 #reactRoot > .splashLogo {
   background-image: url("logo.png");
   height: 22%;

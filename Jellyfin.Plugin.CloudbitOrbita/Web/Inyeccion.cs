@@ -21,6 +21,22 @@ public static class Inyeccion
 
     private const string Ruta = "../CloudbitOrbita/orbita.js";
 
+    private const string RutaCss = "../CloudbitOrbita/orbita.css";
+
+    private const string RutaLogo = "../CloudbitOrbita/logo.png";
+
+    /// <summary>
+    /// Hoja de estilos y precarga del logo, escritas en el html: una hoja que pone el
+    /// parser bloquea el primer pintado (una añadida por script no), así que el splash
+    /// y la cabecera salen ya con el logo cb y no con el de Jellyfin un instante.
+    /// El id es el que busca arranque.js para no añadirla otra vez.
+    /// </summary>
+    /// <param name="v">Versión del plugin (se omite de la URL si es null).</param>
+    /// <returns>Las dos etiquetas link.</returns>
+    public static string EtiquetasEstilo(Version? v)
+        => "<link id=\"cb-orbita-css\" rel=\"stylesheet\" href=\"" + RutaCss + (v is null ? string.Empty : "?v=" + v) + "\">\n"
+           + "<link rel=\"preload\" as=\"image\" href=\"" + RutaLogo + "\">";
+
     /// <summary>
     /// Etiqueta del script, con URL relativa a /web/. Sin defer a propósito: tiene que
     /// ejecutarse antes que los bundles diferidos para que window.CloudbitOrbita exista.
@@ -51,7 +67,8 @@ public static class Inyeccion
             return limpio;
         }
 
-        var bloque = Inicio + "\n" + EtiquetaScript(typeof(Inyeccion).Assembly.GetName().Version) + "\n" + Fin + "\n";
+        var v = typeof(Inyeccion).Assembly.GetName().Version;
+        var bloque = Inicio + "\n" + EtiquetasEstilo(v) + "\n" + EtiquetaScript(v) + "\n" + Fin + "\n";
         return limpio.Substring(0, i) + bloque + limpio.Substring(i);
     }
 

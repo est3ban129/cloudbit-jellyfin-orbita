@@ -146,5 +146,6 @@ public class ControllerTests
         var css = PaqueteWeb.ConstruirCss(typeof(Plugin).Assembly);
         Assert.Contains("#reactRoot > .splashLogo", css, StringComparison.Ordinal);
         Assert.Contains("url(\"logo.png\")", css, StringComparison.Ordinal);
+        Assert.Contains("html body header.MuiAppBar-root .MuiStack-root > a.MuiButton-sizeLarge .MuiButton-startIcon img", css, StringComparison.Ordinal);
     }
 }

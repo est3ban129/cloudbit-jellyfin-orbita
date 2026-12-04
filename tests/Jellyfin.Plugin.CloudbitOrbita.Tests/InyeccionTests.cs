@@ -51,6 +51,19 @@ public class InyeccionTests
     }
 
     [Fact]
+    public void Index_HojaYLogoAntesDelScript()
+    {
+        var r = Inyeccion.AnadirAIndex(Html);
+        var hoja = r.IndexOf("<link id=\"cb-orbita-css\" rel=\"stylesheet\" href=\"../CloudbitOrbita/orbita.css?v=", StringComparison.Ordinal);
+        var logo = r.IndexOf("<link rel=\"preload\" as=\"image\" href=\"../CloudbitOrbita/logo.png\">", StringComparison.Ordinal);
+        var script = r.IndexOf("../CloudbitOrbita/orbita.js", StringComparison.Ordinal);
+        Assert.True(hoja > r.IndexOf(Inyeccion.Inicio, StringComparison.Ordinal));
+        Assert.True(logo > hoja);
+        Assert.True(script > logo);
+        Assert.True(r.IndexOf(Inyeccion.Fin, StringComparison.Ordinal) > script);
+    }
+
+    [Fact]
     public void Etiqueta_SinDefer_ConVersion()
     {
         Assert.Equal("<script src=\"../CloudbitOrbita/orbita.js?v=0.1.0.0\"></script>", Inyeccion.EtiquetaScript(new Version(0, 1, 0, 0)));

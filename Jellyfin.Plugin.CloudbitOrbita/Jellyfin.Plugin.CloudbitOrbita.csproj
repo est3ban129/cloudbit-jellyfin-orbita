@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <!-- Exactamente 12.0.0: cada minor 12.x sube la versión del ensamblado y un build contra
+         12.3.0 no cargaría en 12.0-12.2. Debe coincidir con el targetAbi 12.0.0.0 del manifiesto. -->
+    <JellyfinVersion>12.0.0</JellyfinVersion>
+    <JellyfinTargetAbi>12.0.0.0</JellyfinTargetAbi>
+    <RootNamespace>Jellyfin.Plugin.CloudbitOrbita</RootNamespace>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <Nullable>enable</Nullable>
+    <Title>Cloudbit Orbita</Title>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- El servidor aporta estos ensamblados en ejecución: solo se compila contra ellos. -->
+    <PackageReference Include="Jellyfin.Controller" Version="$(JellyfinVersion)">
+      <ExcludeAssets>runtime</ExcludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <AssemblyMetadata Include="JellyfinVersion" Value="$(JellyfinVersion)" />
+    <AssemblyMetadata Include="JellyfinTargetAbi" Value="$(JellyfinTargetAbi)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Remove="Configuracion\configPage.html" />
+    <EmbeddedResource Include="Configuracion\configPage.html" />
+  </ItemGroup>
+
+</Project>

@@ -1,4 +1,4 @@
-/* Tema Órbita, copiado de est3ban129/cloudbit-jellyfin-theme@2388fa8348abbd661dc304a0fd985cf5bd0a7ab2.
+/* Tema Órbita, copiado de est3ban129/cloudbit-jellyfin-theme@a91fffbe6fb5d439dab1bd0d0c8a00178b976ea0.
    No se edita aquí: se cambia en ese repo y se trae con scripts/traer-tema.sh. */
 /* Órbita · Cloudbit para Jellyfin Web
    Mismos tokens que el panel (frontend/src/index.css): fondo azul noche,
@@ -231,10 +231,13 @@ body:has(:is(#moviesPage, #tvshowsPage):not(.hide)) header .MuiToolbar-dense .Mu
 }
 #homeTab .verticalSection { margin-bottom: clamp(1rem, 2vw, 2rem); }
 
-/* Flechas de los carruseles: botones redondos del panel. */
+/* Flechas de los carruseles: botones redondos del panel. Jellyfin baja el grupo
+   .85em pensando en sus botones de 24 px; con los redondos se metían sobre la
+   primera carátula. Sin ese relleno y a la altura del título caben enteros. */
+.emby-scrollbuttons { padding-top: 0; top: .3em; }
 .emby-scrollbuttons-button {
-  width: 36px;
-  height: 36px;
+  width: 30px;
+  height: 30px;
   padding: 0;
   border: 1px solid var(--orb-line-2);
   border-radius: 50%;
@@ -242,7 +245,7 @@ body:has(:is(#moviesPage, #tvshowsPage):not(.hide)) header .MuiToolbar-dense .Mu
   color: var(--orb-text);
   transition: background-color .15s ease, opacity .15s ease;
 }
-.emby-scrollbuttons-button .material-icons { font-size: 22px; }
+.emby-scrollbuttons-button .material-icons { font-size: 20px; }
 .emby-scrollbuttons-button:disabled { opacity: .3; }
 @media (hover: hover) {
   .emby-scrollbuttons-button:enabled:hover { background: rgb(255 255 255 / 11%); }

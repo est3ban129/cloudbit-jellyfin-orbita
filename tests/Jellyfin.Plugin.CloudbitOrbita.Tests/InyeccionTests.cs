@@ -1,0 +1,82 @@
+using System;
+using System.Linq;
+using System.Text.Json;
+using Jellyfin.Plugin.CloudbitOrbita.Web;
+using Xunit;
+
+namespace Jellyfin.Plugin.CloudbitOrbita.Tests;
+
+public class InyeccionTests
+{
+    private const string Html = "<html><head><title>x</title></head><body></body></html>";
+
+    [Fact]
+    public void Index_AnadeAntesDeHead()
+    {
+        var r = Inyeccion.AnadirAIndex(Html);
+        Assert.True(r.IndexOf(Inyeccion.Inicio, StringComparison.Ordinal) < r.IndexOf("</head>", StringComparison.Ordinal));
+        Assert.Contains("../CloudbitOrbita/orbita.js?v=", r);
+    }
+
+    [Fact]
+    public void Index_Idempotente() =>
+        Assert.Equal(Inyeccion.AnadirAIndex(Html), Inyeccion.AnadirAIndex(Inyeccion.AnadirAIndex(Html)));
+
+    [Fact]
+    public void Index_SinHead_NoCambia() => Assert.Equal("<p>x</p>", Inyeccion.AnadirAIndex("<p>x</p>"));
+
+    [Fact]
+    public void Index_ConservaBloqueDeOtroPlugin()
+    {
+        var otro = Html.Replace("</body>", "<!-- BEGIN Jellyfin.Plugin.StreamLimit -->x<!-- END Jellyfin.Plugin.StreamLimit --></body>", StringComparison.Ordinal);
+        Assert.Contains("BEGIN Jellyfin.Plugin.StreamLimit", Inyeccion.AnadirAIndex(otro));
+    }
+
+    [Fact]
+    public void Index_HeadEnMayusculas()
+    {
+        var r = Inyeccion.AnadirAIndex("<HEAD></HEAD><body></body>");
+        Assert.True(r.IndexOf(Inyeccion.Inicio, StringComparison.Ordinal) < r.IndexOf("</HEAD>", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Etiqueta_SinDefer_ConVersion()
+    {
+        Assert.Equal("<script src=\"../CloudbitOrbita/orbita.js?v=0.1.0.0\"></script>", Inyeccion.EtiquetaScript(new Version(0, 1, 0, 0)));
+        Assert.Equal("<script src=\"../CloudbitOrbita/orbita.js\"></script>", Inyeccion.EtiquetaScript(null));
+    }
+
+    [Fact]
+    public void Config_AnadeUnaVez()
+    {
+        var j = "{\"themes\":[],\"plugins\":[\"htmlVideoPlayer/plugin\",\"WebGPUPlayer\"]}";
+        var r = Inyeccion.AnadirAConfig(Inyeccion.AnadirAConfig(j)!)!;
+        var p = JsonDocument.Parse(r).RootElement.GetProperty("plugins").EnumerateArray().Select(e => e.GetString()).ToArray();
+        Assert.Equal(new[] { "htmlVideoPlayer/plugin", "WebGPUPlayer", "CloudbitOrbita" }, p);
+        Assert.True(JsonDocument.Parse(r).RootElement.TryGetProperty("themes", out _));
+    }
+
+    [Theory]
+    [InlineData("no es json")]
+    [InlineData("[1]")]
+    [InlineData("{\"plugins\":3}")]
+    [InlineData("")]
+    public void Config_Invalido_Null(string j) => Assert.Null(Inyeccion.AnadirAConfig(j));
+
+    [Theory]
+    [InlineData("/web", "")]
+    [InlineData("/WEB/index.html", "")]
+    [InlineData("/jellyfin/web/", "/jellyfin")]
+    public void EsIndex_ConBaseUrl(string ruta, string b) => Assert.True(Inyeccion.EsIndex(ruta, b));
+
+    [Theory]
+    [InlineData("/web/main.js", "")]
+    [InlineData("/web/index.html", "/jellyfin")]
+    [InlineData(null, "")]
+    public void EsIndex_No(string? ruta, string b) => Assert.False(Inyeccion.EsIndex(ruta, b));
+
+    [Theory]
+    [InlineData("/web/config.json", "")]
+    [InlineData("/jellyfin/web/config.json", "jellyfin")]
+    public void EsConfig_ConBaseUrl(string ruta, string b) => Assert.True(Inyeccion.EsConfig(ruta, b));
+}

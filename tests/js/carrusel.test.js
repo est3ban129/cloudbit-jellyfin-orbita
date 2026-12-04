@@ -21,6 +21,7 @@ class Nodo {
     this.parentNode = null;
     this.attrs = {};
     this.oyentes = {};
+    this.opciones = {};
     this.classList = new Clases();
     this.propsEstilo = {};
     const props = this.propsEstilo;
@@ -52,7 +53,7 @@ class Nodo {
   getAttribute(k) { return k in this.attrs ? this.attrs[k] : null; }
   hasAttribute(k) { return k in this.attrs; }
   removeAttribute(k) { delete this.attrs[k]; }
-  addEventListener(t, f) { (this.oyentes[t] = this.oyentes[t] || []).push(f); }
+  addEventListener(t, f, op) { (this.oyentes[t] = this.oyentes[t] || []).push(f); (this.opciones[t] = this.opciones[t] || []).push(op); }
   removeEventListener(t, f) { this.oyentes[t] = (this.oyentes[t] || []).filter((x) => x !== f); }
   emitir(t, ev = {}) {
     const e = { type: t, target: this, preventDefault() { this.prevenido = true; }, stopPropagation() {}, ...ev };
@@ -236,6 +237,12 @@ test('deslizar_40px', () => {
   raiz.emitir('touchstart', { touches: [{ clientX: 100, clientY: 10 }] });
   raiz.emitir('touchend', { changedTouches: [{ clientX: 160, clientY: 10 }] });
   assert.equal(activa(raiz), 0);
+});
+
+test('escuchas_tactiles_pasivas', () => {
+  const { raiz } = preparar();
+  assert.deepEqual(raiz.opciones.touchstart, [{ passive: true }]);
+  assert.deepEqual(raiz.opciones.touchend, [{ passive: true }]);
 });
 
 test('pagina_oculta_no_avanza', () => {

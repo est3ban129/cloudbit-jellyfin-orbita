@@ -246,14 +246,14 @@
     raiz.addEventListener('touchstart', function (e) {
       var t = e.touches && e.touches[0];
       x0 = t ? t.clientX : null; y0 = t ? t.clientY : null;
-    });
+    }, { passive: true });
     raiz.addEventListener('touchend', function (e) {
       var t = e.changedTouches && e.changedTouches[0];
       if (!t || x0 == null || capas.length < 2) return;
       var dx = t.clientX - x0, dy = t.clientY - y0;
       x0 = null;
       if (Math.abs(dx) >= DESLIZAR_PX && Math.abs(dx) > Math.abs(dy)) ir(dx < 0 ? i + 1 : i - 1);
-    });
+    }, { passive: true });
 
     function alCambiarVisibilidad() { if (!doc.hidden && !raton && !foco) ir(i); }
     doc.addEventListener('visibilitychange', alCambiarVisibilidad);

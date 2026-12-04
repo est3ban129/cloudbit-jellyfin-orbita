@@ -93,11 +93,16 @@
   function abrirFicha(d) {
     var ac = window.ApiClient;
     var sid = ac && ac.serverId ? ac.serverId() : '';
+    var hash = '#/details?id=' + encodeURIComponent(d.idFicha) + '&serverId=' + encodeURIComponent(sid);
     var ar = deps.appRouter;
     if (ar && typeof ar.showItem === 'function') {
-      try { ar.showItem(d.idFicha, sid); return; } catch (e) { /* al hash */ }
+      try {
+        var p = ar.showItem(d.idFicha, sid);
+        if (p && typeof p.catch === 'function') p.catch(function () { window.location.hash = hash; });
+        return;
+      } catch (e) { /* al hash */ }
     }
-    window.location.hash = '#/details?id=' + encodeURIComponent(d.idFicha) + '&serverId=' + encodeURIComponent(sid);
+    window.location.hash = hash;
   }
 
   function reproducir(d) {
@@ -106,7 +111,8 @@
     if (r && pm && typeof pm.play === 'function') {
       try {
         var p = pm.play({ ids: [r.id], startPositionTicks: r.ticks || 0, serverId: window.ApiClient.serverId() });
-        if (p && typeof p.catch === 'function') p.catch(function () { abrirFicha(d); });
+        // Un rechazo puede llegar con la reproducción ya empezada: no se abre además la ficha.
+        if (p && typeof p.catch === 'function') p.catch(function () { /* nada */ });
         return;
       } catch (e) { /* a la ficha */ }
     }

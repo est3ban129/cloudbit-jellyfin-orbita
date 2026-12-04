@@ -144,6 +144,12 @@
 /* ---- móvil ---- */
 @media (max-width: 700px) {
   .cb-orbita { height: 56vh; }
+  /* Fondos claros: velo más fuerte abajo y un tinte general para que se lea el texto. */
+  .cb-orbita__velo {
+    background:
+      linear-gradient(0deg, var(--cb-bg) 0%, rgb(7 11 18 / 70%) 45%, transparent 80%),
+      rgb(7 11 18 / 25%);
+  }
   .cb-orbita__sinopsis { display: none; }
   .cb-orbita__texto { bottom: 52px; }
   .cb-orbita__logo { max-height: 84px; }

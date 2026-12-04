@@ -13,7 +13,7 @@ function clases(lista = []) {
 }
 
 // Entorno de navegador mínimo, con carrusel y datos falsos.
-function entorno({ apiClient = true, tv = false, ajustes = { Activado: true, Segundos: 9 } } = {}) {
+function entorno({ apiClient = true, tv = false, ajustes = { Activado: true, Segundos: 9 }, cargar = null } = {}) {
   const oyentes = [];
   const montajes = [];
   let desmontes = 0;
@@ -30,7 +30,7 @@ function entorno({ apiClient = true, tv = false, ajustes = { Activado: true, Seg
     document,
     location: { hash: '' },
     CloudbitOrbitaLib: {
-      datos: { cargar: async (api, aj) => { window.ultimoApi = api; window.ultimosAjustes = aj; return [{ id: 'x', idFicha: 'x' }]; } },
+      datos: { cargar: cargar || (async (api, aj) => { window.ultimoApi = api; window.ultimosAjustes = aj; return [{ id: 'x', idFicha: 'x' }]; }) },
       carrusel: {
         montar: (cont, d, op) => { montajes.push({ cont, d, op }); },
         desmontar: () => { desmontes++; },
@@ -152,4 +152,34 @@ test('reproducir_usa_playbackManager_o_abre_la_ficha', async () => {
   assert.deepEqual(JSON.parse(JSON.stringify(jugadas[0])), { ids: ['e1'], startPositionTicks: 42, serverId: 's1' });
   a.reproducir({ idFicha: 'f2', reproducir: null });
   assert.deepEqual(fichas, [['f2', 's1']]);
+});
+
+test('carrera_de_navegacion_no_monta', async () => {
+  let resolver;
+  const env = entorno({ cargar: () => new Promise((r) => { resolver = r; }) });
+  env.oyentes[0].f({ target: vistaInicio().vista });
+  await esperar(); await esperar(); await esperar();
+  assert.equal(typeof resolver, 'function', 'cargar ya se llamó');
+  env.oyentes[0].f({ target: { id: 'itemDetailPage', classList: clases(['page']) } });
+  resolver([{ id: 'x', idFicha: 'x' }]);
+  await esperar(); await esperar(); await esperar();
+  assert.equal(env.montajes.length, 0);
+  assert.equal(env.document.head.hijos.length, 0);
+});
+
+test('play_rechazado_no_abre_la_ficha_y_showItem_rechazado_cae_al_hash', async () => {
+  const env = entorno();
+  const a = env.window.CloudbitOrbitaLib.arranque;
+  const fichas = [];
+  const Clase = await env.window.CloudbitOrbita();
+  new Clase({ playbackManager: { play: () => Promise.reject(new Error('x')) },
+    appRouter: { showItem: (id) => { fichas.push(id); return Promise.reject(new Error('y')); } } });
+  a.reproducir({ idFicha: 'f1', reproducir: { id: 'e1', ticks: 0 } });
+  await esperar();
+  assert.deepEqual(fichas, []);
+  assert.equal(env.window.location.hash, '');
+  a.abrirFicha({ idFicha: 'f2' });
+  await esperar();
+  assert.deepEqual(fichas, ['f2']);
+  assert.equal(env.window.location.hash, '#/details?id=f2&serverId=s1');
 });

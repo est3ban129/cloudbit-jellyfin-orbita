@@ -6,6 +6,15 @@
         "description": "Añade a la portada de Jellyfin un carrusel a pantalla ancha con las series y películas que dejaste a medias y los títulos y capítulos que acaban de llegar. Cada título se puede reproducir o abrir en su ficha. Se ajusta desde el panel de Jellyfin y no toca los ficheros de jellyfin-web.",
         "owner": "est3ban129",
         "category": "General",
-        "versions": []
+        "versions": [
+            {
+                "version": "0.1.0.0",
+                "changelog": "Primera versión: carrusel de portada",
+                "targetAbi": "12.0.0.0",
+                "sourceUrl": "https://github.com/est3ban129/cloudbit-jellyfin-orbita/releases/download/v0.1.0.0/cloudbit-orbita_0.1.0.0.zip",
+                "checksum": "463cc7f5441252c4eb2d9f073c52a7b5",
+                "timestamp": "2026-12-04T11:20:58Z"
+            }
+        ]
     }
 ]

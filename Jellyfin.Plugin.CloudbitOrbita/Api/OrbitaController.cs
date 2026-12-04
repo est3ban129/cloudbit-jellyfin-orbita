@@ -1,0 +1,56 @@
+using System;
+using System.Text.Json;
+using Jellyfin.Plugin.CloudbitOrbita.Configuracion;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+
+namespace Jellyfin.Plugin.CloudbitOrbita.Api;
+
+/// <summary>
+/// Sirve el carrusel al navegador: el JS y el CSS (anónimos: index.html los carga antes
+/// de iniciar sesión y no llevan nada privado) y los ajustes (con sesión).
+/// </summary>
+[ApiController]
+[Route("CloudbitOrbita")]
+public class OrbitaController : ControllerBase
+{
+    /// <summary>Caché del JS y el CSS: la URL lleva la versión (?v=), así que no caducan nunca.</summary>
+    public const string CacheLarga = "public, max-age=31536000, immutable";
+
+    private static readonly Lazy<string> JsPaquete = new(() => PaqueteWeb.ConstruirJs(typeof(OrbitaController).Assembly));
+    private static readonly Lazy<string> CssPaquete = new(() => PaqueteWeb.ConstruirCss(typeof(OrbitaController).Assembly));
+
+    // Los nombres tal cual se declaran (PascalCase): Jellyfin usa camelCase por defecto.
+    private static readonly JsonSerializerOptions NombresTalCual = new() { PropertyNamingPolicy = null };
+
+    /// <summary>Gets the carousel script (the four JS files in order).</summary>
+    /// <returns>El JS.</returns>
+    [HttpGet("orbita.js")]
+    [AllowAnonymous]
+    public IActionResult Js()
+    {
+        Response.Headers.CacheControl = CacheLarga;
+        return Content(JsPaquete.Value, "application/javascript; charset=utf-8");
+    }
+
+    /// <summary>Gets the carousel style sheet.</summary>
+    /// <returns>El CSS.</returns>
+    [HttpGet("orbita.css")]
+    [AllowAnonymous]
+    public IActionResult Css()
+    {
+        Response.Headers.CacheControl = CacheLarga;
+        return Content(CssPaquete.Value, "text/css; charset=utf-8");
+    }
+
+    /// <summary>Gets the public carousel settings, already clamped.</summary>
+    /// <returns>Los ajustes en JSON.</returns>
+    [HttpGet("ajustes")]
+    [Authorize]
+    public IActionResult Ajustes()
+    {
+        var configuracion = Plugin.Instance?.Configuration ?? new PluginConfiguration();
+        Response.Headers.CacheControl = "no-store";
+        return new JsonResult(configuracion.Normalizados(), NombresTalCual);
+    }
+}

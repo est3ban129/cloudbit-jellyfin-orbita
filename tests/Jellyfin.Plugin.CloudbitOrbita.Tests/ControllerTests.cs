@@ -1,0 +1,122 @@
+using System;
+using System.Linq;
+using System.Reflection;
+using System.Text.Json;
+using Jellyfin.Plugin.CloudbitOrbita.Api;
+using Jellyfin.Plugin.CloudbitOrbita.Configuracion;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Xunit;
+
+namespace Jellyfin.Plugin.CloudbitOrbita.Tests;
+
+public class ControllerTests
+{
+    private const string CacheLarga = "public, max-age=31536000, immutable";
+
+    private static OrbitaController Controlador() => new()
+    {
+        ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() },
+    };
+
+    private static MethodInfo Accion(string nombre) =>
+        typeof(OrbitaController).GetMethod(nombre) ?? throw new InvalidOperationException(nombre);
+
+    [Fact]
+    public void Ruta_EsCloudbitOrbita()
+    {
+        var r = typeof(OrbitaController).GetCustomAttribute<RouteAttribute>();
+        Assert.Equal("CloudbitOrbita", r!.Template);
+        Assert.NotNull(typeof(OrbitaController).GetCustomAttribute<ApiControllerAttribute>());
+    }
+
+    [Fact]
+    public void Ajustes_RequiereSesion()
+    {
+        var m = Accion(nameof(OrbitaController.Ajustes));
+        Assert.NotNull(m.GetCustomAttribute<AuthorizeAttribute>());
+        Assert.Null(m.GetCustomAttribute<AllowAnonymousAttribute>());
+        Assert.Null(typeof(OrbitaController).GetCustomAttribute<AllowAnonymousAttribute>());
+        Assert.Equal("ajustes", m.GetCustomAttribute<HttpGetAttribute>()!.Template);
+    }
+
+    [Fact]
+    public void JsYCss_SonAnonimos()
+    {
+        Assert.NotNull(Accion(nameof(OrbitaController.Js)).GetCustomAttribute<AllowAnonymousAttribute>());
+        Assert.NotNull(Accion(nameof(OrbitaController.Css)).GetCustomAttribute<AllowAnonymousAttribute>());
+        Assert.Equal("orbita.js", Accion(nameof(OrbitaController.Js)).GetCustomAttribute<HttpGetAttribute>()!.Template);
+        Assert.Equal("orbita.css", Accion(nameof(OrbitaController.Css)).GetCustomAttribute<HttpGetAttribute>()!.Template);
+    }
+
+    [Fact]
+    public void OrbitaJs_ConcatenaEnOrden()
+    {
+        var js = PaqueteWeb.ConstruirJs(typeof(Plugin).Assembly);
+        var marcas = PaqueteWeb.OrdenJs.Select(f => js.IndexOf("/* " + f + " */", StringComparison.Ordinal)).ToArray();
+        Assert.Equal(new[] { "seleccion.js", "datos.js", "carrusel.js", "arranque.js" }, PaqueteWeb.OrdenJs);
+        Assert.All(marcas, i => Assert.True(i >= 0));
+        Assert.True(marcas.SequenceEqual(marcas.OrderBy(i => i)), "orden: " + string.Join(",", marcas));
+
+        // El contenido real de cada fichero está, y en el mismo orden.
+        var trozos = new[]
+        {
+            "window.CloudbitOrbitaLib.seleccion = api",
+            "window.CloudbitOrbitaLib.datos = lib",
+            "window.CloudbitOrbitaLib.carrusel",
+            "window.CloudbitOrbita =",
+        };
+        var pos = trozos.Select(t => js.IndexOf(t, StringComparison.Ordinal)).ToArray();
+        Assert.All(pos, i => Assert.True(i >= 0));
+        Assert.True(pos.SequenceEqual(pos.OrderBy(i => i)));
+        Assert.Contains("\n;\n", js, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void OrbitaJs_CacheLarga()
+    {
+        var c = Controlador();
+        var r = Assert.IsType<ContentResult>(c.Js());
+        Assert.Equal("application/javascript; charset=utf-8", r.ContentType);
+        Assert.Equal(CacheLarga, c.Response.Headers.CacheControl.ToString());
+        Assert.Contains("window.CloudbitOrbita =", r.Content, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void OrbitaCss_CacheLarga()
+    {
+        var c = Controlador();
+        var r = Assert.IsType<ContentResult>(c.Css());
+        Assert.Equal("text/css; charset=utf-8", r.ContentType);
+        Assert.Equal(CacheLarga, c.Response.Headers.CacheControl.ToString());
+        Assert.Contains(".cb-orbita", r.Content, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Ajustes_NombresTalCual()
+    {
+        var r = Assert.IsType<JsonResult>(Controlador().Ajustes());
+        var opciones = Assert.IsType<JsonSerializerOptions>(r.SerializerSettings);
+        Assert.Null(opciones.PropertyNamingPolicy);
+        var json = JsonSerializer.Serialize(r.Value, opciones);
+        foreach (var n in new[] { "Activado", "Titulos", "Segundos", "IncluirAMedias", "BibliotecasExcluidas" })
+        {
+            Assert.Contains("\"" + n + "\"", json, StringComparison.Ordinal);
+        }
+
+        Assert.IsType<AjustesPublicos>(r.Value);
+    }
+
+    [Fact]
+    public void Recursos_SoloJsYCss_SinCs()
+    {
+        var nombres = typeof(Plugin).Assembly.GetManifestResourceNames();
+        foreach (var f in PaqueteWeb.OrdenJs.Append("orbita.css"))
+        {
+            Assert.Contains(PaqueteWeb.Prefijo + f, nombres);
+        }
+
+        Assert.DoesNotContain(nombres, n => n.EndsWith(".cs", StringComparison.Ordinal));
+    }
+}

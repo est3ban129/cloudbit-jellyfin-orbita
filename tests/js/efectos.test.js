@@ -103,3 +103,36 @@ test('escucha_clics_en_captura', () => {
   assert.equal(typeof oyentes.click, 'function');
   assert.equal(typeof oyentes.viewshow, 'function');
 });
+
+// Imagen falsa: n píxeles de cada color [r,g,b].
+function pixeles(grupos) {
+  const px = [];
+  for (const [n, c] of grupos) for (let i = 0; i < n; i++) px.push(c[0], c[1], c[2], 255);
+  return px;
+}
+
+test('colorDominante_el_acento_vivo_no_el_fondo_oscuro', () => {
+  const { efectos } = entorno();
+  // Como las imágenes de las bibliotecas: casi todo negro, un acento azul y algo de blanco.
+  const c = efectos.colorDominante(pixeles([[900, [8, 10, 16]], [120, [30, 110, 250]], [60, [250, 250, 250]]]));
+  assert.deepEqual([...c], [30, 110, 250]);
+});
+
+test('colorDominante_gana_el_tono_con_mas_peso', () => {
+  const { efectos } = entorno();
+  const c = efectos.colorDominante(pixeles([[200, [240, 130, 20]], [40, [20, 200, 90]]]));
+  assert.deepEqual([...c], [240, 130, 20]);
+});
+
+test('colorDominante_sin_color_vivo_es_null', () => {
+  const { efectos } = entorno();
+  assert.equal(efectos.colorDominante(pixeles([[100, [20, 20, 22]], [100, [200, 200, 200]]])), null);
+  assert.equal(efectos.colorDominante([]), null);
+  assert.equal(efectos.colorDominante(null), null);
+});
+
+test('avivar_sube_la_luz_sin_cambiar_el_tono', () => {
+  const { efectos } = entorno();
+  assert.deepEqual([...efectos.avivar([60, 30, 0])], [242, 121, 0]);
+  assert.deepEqual([...efectos.avivar([0, 0, 0])], [0, 0, 0]);
+});

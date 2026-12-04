@@ -2,7 +2,7 @@
     <!-- La versión del ensamblado DEBE igualar la "version" del manifiesto (4 números):
          Jellyfin la usa para construir las URL de imagen, desactivar y desinstalar. -->
     <PropertyGroup>
-        <Version>0.1.0.10</Version>
+        <Version>0.1.0.11</Version>
         <AssemblyVersion>$(Version)</AssemblyVersion>
         <FileVersion>$(Version)</FileVersion>
     </PropertyGroup>

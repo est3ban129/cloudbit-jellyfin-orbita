@@ -31,7 +31,7 @@
 
   <ItemGroup>
     <!-- El carrusel del navegador: lo sirve Api/OrbitaController (los .cs de Web/ no se incrustan). -->
-    <EmbeddedResource Include="Web\*.js;Web\*.css;Web\*.png" LogicalName="Jellyfin.Plugin.CloudbitOrbita.Web.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Web\*.js;Web\*.css;Web\*.png;Web\*.woff2" LogicalName="Jellyfin.Plugin.CloudbitOrbita.Web.%(Filename)%(Extension)" />
   </ItemGroup>
 
 </Project>

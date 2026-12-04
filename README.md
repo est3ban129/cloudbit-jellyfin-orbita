@@ -34,6 +34,10 @@ Panel de control → Plugins → Cloudbit Orbita:
 - Incluir lo que cada usuario tiene a medias (películas y capítulos; como mucho 2).
   Por defecto, sí.
 - Bibliotecas excluidas (por defecto, ninguna).
+- Aplicar el tema Órbita (por defecto, sí). El plugin lleva una copia del
+  [tema Órbita](https://github.com/est3ban129/cloudbit-jellyfin-theme) y la escribe
+  en la página antes de pintarla, así que no se ve el azul de Jellyfin mientras
+  carga. Con esto encendido, quita el tema de Panel de control → Marca.
 
 Las bibliotecas excluidas no salen en lo recién llegado; lo que cada uno tiene a
 medias sale siempre.
@@ -51,7 +55,8 @@ Findroid o Roku) no lo muestran.
   en la respuesta de `index.html`, y su entrada en `config.json` también se
   añade al vuelo. Si algo falla se sirve la respuesta
   original de Jellyfin sin carrusel.
-- No llama a ningún servicio externo: todo sale de tu propio servidor.
+- No llama a ningún servicio externo: todo sale de tu propio servidor, también
+  la fuente Inter del tema (licencia SIL OFL 1.1, en `licencias/Inter-OFL.txt`).
 
 ## Compilar
 

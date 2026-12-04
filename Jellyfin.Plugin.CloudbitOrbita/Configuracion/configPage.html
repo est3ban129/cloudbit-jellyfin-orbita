@@ -36,6 +36,14 @@
                         </label>
                     </div>
 
+                    <div class="checkboxContainer checkboxContainer-withDescription">
+                        <label>
+                            <input id="coTema" type="checkbox" is="emby-checkbox" />
+                            <span>Aplicar el tema Órbita</span>
+                        </label>
+                        <div class="fieldDescription checkboxFieldDescription">Se carga antes de pintar la web, así que no se ve el azul de Jellyfin. Con esto puesto, quita el tema de Panel de control → Marca. El cambio se ve al recargar la página.</div>
+                    </div>
+
                     <h3 class="sectionTitle">Bibliotecas que no salen nunca</h3>
                     <div id="coBibliotecas"></div>
                     <div id="coBibliotecasAviso" class="fieldDescription" role="status"></div>
@@ -104,6 +112,7 @@
                         page.querySelector('#coTitulos').value = config.Titulos;
                         page.querySelector('#coSegundos').value = config.Segundos;
                         page.querySelector('#coAMedias').checked = config.IncluirAMedias !== false;
+                        page.querySelector('#coTema').checked = config.TemaOrbita !== false;
                         excluidasGuardadas = config.BibliotecasExcluidas || [];
                         configCargada = true;
                         return ApiClient.getJSON(ApiClient.getUrl('Library/VirtualFolders')).then(function (carpetas) {
@@ -132,6 +141,7 @@
                         config.Titulos = acotar(page.querySelector('#coTitulos').value, 3, 10, 6);
                         config.Segundos = acotar(page.querySelector('#coSegundos').value, 4, 20, 7);
                         config.IncluirAMedias = page.querySelector('#coAMedias').checked;
+                        config.TemaOrbita = page.querySelector('#coTema').checked;
                         if (bibliotecasCargadas) {
                             var marcadas = [];
                             page.querySelectorAll('.coBiblioteca').forEach(function (i) {

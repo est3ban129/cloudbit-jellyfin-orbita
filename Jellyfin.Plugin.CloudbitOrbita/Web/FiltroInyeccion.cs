@@ -94,7 +94,7 @@ public sealed class FiltroInyeccion : IStartupFilter
                 && tipo.Contains(tipoEsperado, StringComparison.OrdinalIgnoreCase))
             {
                 var texto = new UTF8Encoding(false).GetString(original);
-                var resultado = esIndex ? Inyeccion.AnadirAIndex(texto) : Inyeccion.AnadirAConfig(texto);
+                var resultado = esIndex ? Inyeccion.AnadirAIndex(texto, Plugin.Instance?.Configuration?.TemaOrbita ?? true) : Inyeccion.AnadirAConfig(texto);
                 if (resultado is not null && !string.Equals(texto, resultado, StringComparison.Ordinal))
                 {
                     nuevo = new UTF8Encoding(false).GetBytes(resultado);

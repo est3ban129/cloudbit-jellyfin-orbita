@@ -22,6 +22,7 @@ public class OrbitaController : ControllerBase
     public const string CacheLogo = "public, max-age=604800";
 
     private static readonly Lazy<byte[]> LogoPaquete = new(() => PaqueteWeb.LeerLogo(typeof(OrbitaController).Assembly));
+    private static readonly Lazy<string> TemaPaquete = new(() => PaqueteWeb.ConstruirTema(typeof(OrbitaController).Assembly));
     private static readonly Lazy<string> CssPaquete = new(() => PaqueteWeb.ConstruirCss(typeof(OrbitaController).Assembly));
 
     // Los nombres tal cual se declaran (PascalCase): Jellyfin usa camelCase por defecto.
@@ -45,6 +46,34 @@ public class OrbitaController : ControllerBase
     {
         Response.Headers.CacheControl = CacheLarga;
         return Content(CssPaquete.Value, "text/css; charset=utf-8");
+    }
+
+    /// <summary>Gets the Órbita theme style sheet.</summary>
+    /// <returns>El CSS del tema.</returns>
+    [HttpGet("tema.css")]
+    [AllowAnonymous]
+    public IActionResult Tema()
+    {
+        Response.Headers.CacheControl = CacheLarga;
+        return Content(TemaPaquete.Value, "text/css; charset=utf-8");
+    }
+
+    /// <summary>Gets one of the theme fonts.</summary>
+    /// <param name="nombre">Nombre sin extensión (solo los de <see cref="PaqueteWeb.Fuentes"/>).</param>
+    /// <returns>El woff2, o 404.</returns>
+    [HttpGet("{nombre}.woff2")]
+    [AllowAnonymous]
+    public IActionResult Fuente([FromRoute] string nombre)
+    {
+        var fichero = nombre + ".woff2";
+        if (Array.IndexOf(PaqueteWeb.Fuentes, fichero) < 0)
+        {
+            return NotFound();
+        }
+
+        // El nombre no cambia entre versiones, así que no es immutable.
+        Response.Headers.CacheControl = CacheLogo;
+        return File(PaqueteWeb.LeerBytes(typeof(OrbitaController).Assembly, fichero), "font/woff2");
     }
 
     /// <summary>Gets the logo shown on the loading splash.</summary>

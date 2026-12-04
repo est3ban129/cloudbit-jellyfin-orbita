@@ -17,6 +17,9 @@ public static class PaqueteWeb
     /// <summary>Hoja de estilos.</summary>
     public const string Css = "orbita.css";
 
+    /// <summary>Tema Órbita (copia de cloudbit-jellyfin-theme, ver scripts/traer-tema.sh).</summary>
+    public const string Tema = "tema.css";
+
     /// <summary>Logo cb del panel que la hoja pone en el splash de carga.</summary>
     public const string Logo = "logo-cb.png";
 
@@ -53,13 +56,27 @@ public static class PaqueteWeb
     /// <returns>El CSS.</returns>
     public static string ConstruirCss(Assembly ensamblado) => Leer(ensamblado, Css);
 
+    /// <summary>Lee el tema.</summary>
+    /// <param name="ensamblado">Ensamblado con los recursos.</param>
+    /// <returns>El CSS del tema.</returns>
+    public static string ConstruirTema(Assembly ensamblado) => Leer(ensamblado, Tema);
+
     /// <summary>Lee el logo del splash.</summary>
     /// <param name="ensamblado">Ensamblado con los recursos.</param>
     /// <returns>Los bytes del PNG.</returns>
-    public static byte[] LeerLogo(Assembly ensamblado)
+    public static byte[] LeerLogo(Assembly ensamblado) => LeerBytes(ensamblado, Logo);
+
+    /// <summary>Fuentes del tema (Inter, licencia OFL en licencias/), servidas por el plugin.</summary>
+    public static string[] Fuentes { get; } = { "inter-latin.woff2", "inter-latin-ext.woff2" };
+
+    /// <summary>Lee un fichero binario incrustado.</summary>
+    /// <param name="ensamblado">Ensamblado con los recursos.</param>
+    /// <param name="fichero">Nombre del fichero en Web/.</param>
+    /// <returns>Los bytes.</returns>
+    public static byte[] LeerBytes(Assembly ensamblado, string fichero)
     {
-        using var s = ensamblado.GetManifestResourceStream(Prefijo + Logo)
-            ?? throw new InvalidOperationException("Falta el recurso incrustado " + Logo);
+        using var s = ensamblado.GetManifestResourceStream(Prefijo + fichero)
+            ?? throw new InvalidOperationException("Falta el recurso incrustado " + fichero);
         using var m = new MemoryStream();
         s.CopyTo(m);
         return m.ToArray();

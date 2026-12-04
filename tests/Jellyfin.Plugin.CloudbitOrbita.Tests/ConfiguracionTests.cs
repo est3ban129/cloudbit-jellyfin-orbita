@@ -34,4 +34,7 @@ public class ConfiguracionTests
     [Fact]
     public void Version_DelEnsamblado_EsCuatroNumeros() =>
         Assert.Equal(4, typeof(Plugin).Assembly.GetName().Version!.ToString().Split('.').Length);
+
+    [Fact]
+    public void TemaOrbita_EncendidoPorDefecto() => Assert.True(new PluginConfiguration().TemaOrbita);
 }

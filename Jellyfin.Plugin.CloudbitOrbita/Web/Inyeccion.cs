@@ -25,6 +25,10 @@ public static class Inyeccion
 
     private const string RutaLogo = "../CloudbitOrbita/logo.png";
 
+    private const string RutaTema = "../CloudbitOrbita/tema.css";
+
+    private const string RutaFuente = "../CloudbitOrbita/inter-latin.woff2";
+
     /// <summary>
     /// Hoja de estilos y precarga del logo, escritas en el html: una hoja que pone el
     /// parser bloquea el primer pintado (una añadida por script no), así que el splash
@@ -32,9 +36,14 @@ public static class Inyeccion
     /// El id es el que busca arranque.js para no añadirla otra vez.
     /// </summary>
     /// <param name="v">Versión del plugin (se omite de la URL si es null).</param>
-    /// <returns>Las dos etiquetas link.</returns>
-    public static string EtiquetasEstilo(Version? v)
-        => "<link id=\"cb-orbita-css\" rel=\"stylesheet\" href=\"" + RutaCss + (v is null ? string.Empty : "?v=" + v) + "\">\n"
+    /// <param name="conTema">Si va también el tema Órbita (antes, para que la hoja del carrusel mande).</param>
+    /// <returns>Las etiquetas link.</returns>
+    public static string EtiquetasEstilo(Version? v, bool conTema = true)
+        => (conTema
+               ? "<link id=\"cb-orbita-tema\" rel=\"stylesheet\" href=\"" + RutaTema + SufijoVersion(v) + "\">\n"
+                 + "<link rel=\"preload\" as=\"font\" type=\"font/woff2\" crossorigin href=\"" + RutaFuente + "\">\n"
+               : string.Empty)
+           + "<link id=\"cb-orbita-css\" rel=\"stylesheet\" href=\"" + RutaCss + SufijoVersion(v) + "\">\n"
            + "<link rel=\"preload\" as=\"image\" href=\"" + RutaLogo + "\">";
 
     /// <summary>
@@ -52,8 +61,9 @@ public static class Inyeccion
     /// Deja el bloque del plugin una sola vez justo antes del primer cierre de head.
     /// </summary>
     /// <param name="html">Contenido de index.html.</param>
+    /// <param name="conTema">Si se escribe también el tema Órbita.</param>
     /// <returns>El html con el bloque, o sin él si no hay cierre de head.</returns>
-    public static string AnadirAIndex(string html)
+    public static string AnadirAIndex(string html, bool conTema = true)
     {
         if (string.IsNullOrEmpty(html))
         {
@@ -68,7 +78,7 @@ public static class Inyeccion
         }
 
         var v = typeof(Inyeccion).Assembly.GetName().Version;
-        var bloque = Inicio + "\n" + EtiquetasEstilo(v) + "\n" + EtiquetaScript(v) + "\n" + Fin + "\n";
+        var bloque = Inicio + "\n" + EtiquetasEstilo(v, conTema) + "\n" + EtiquetaScript(v) + "\n" + Fin + "\n";
         return limpio.Substring(0, i) + bloque + limpio.Substring(i);
     }
 
@@ -132,6 +142,8 @@ public static class Inyeccion
     /// <returns>True para config.json.</returns>
     public static bool EsConfig(string? ruta, string? baseUrl)
         => !string.IsNullOrEmpty(ruta) && ruta.Equals(Prefijo(baseUrl) + "/config.json", StringComparison.OrdinalIgnoreCase);
+
+    private static string SufijoVersion(Version? v) => v is null ? string.Empty : "?v=" + v;
 
     private static string Prefijo(string? baseUrl)
     {

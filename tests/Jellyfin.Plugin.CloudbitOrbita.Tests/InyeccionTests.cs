@@ -64,6 +64,27 @@ public class InyeccionTests
     }
 
     [Fact]
+    public void Index_TemaAntesDeLaHojaDelCarrusel()
+    {
+        var r = Inyeccion.AnadirAIndex(Html);
+        var tema = r.IndexOf("<link id=\"cb-orbita-tema\" rel=\"stylesheet\" href=\"../CloudbitOrbita/tema.css?v=", StringComparison.Ordinal);
+        Assert.True(tema > 0);
+        Assert.True(tema < r.IndexOf("cb-orbita-css", StringComparison.Ordinal));
+        Assert.Contains("<link rel=\"preload\" as=\"font\" type=\"font/woff2\" crossorigin href=\"../CloudbitOrbita/inter-latin.woff2\">", r, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Index_SinTema_NoLoEscribe()
+    {
+        var r = Inyeccion.AnadirAIndex(Html, conTema: false);
+        Assert.DoesNotContain("tema.css", r, StringComparison.Ordinal);
+        Assert.DoesNotContain("woff2", r, StringComparison.Ordinal);
+        Assert.Contains("cb-orbita-css", r, StringComparison.Ordinal);
+        Assert.Equal(r, Inyeccion.AnadirAIndex(r, conTema: false));
+        Assert.Contains("tema.css", Inyeccion.AnadirAIndex(r), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Etiqueta_SinDefer_ConVersion()
     {
         Assert.Equal("<script src=\"../CloudbitOrbita/orbita.js?v=0.1.0.0\"></script>", Inyeccion.EtiquetaScript(new Version(0, 1, 0, 0)));

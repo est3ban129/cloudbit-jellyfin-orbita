@@ -148,4 +148,36 @@ public class ControllerTests
         Assert.Contains("url(\"logo.png\")", css, StringComparison.Ordinal);
         Assert.Contains("html body header.MuiAppBar-root .MuiStack-root > a.MuiButton-sizeLarge .MuiButton-startIcon img", css, StringComparison.Ordinal);
     }
+
+    [Fact]
+    public void Tema_AnonimoConCacheLargaYSinImagenesSueltas()
+    {
+        var m = Accion(nameof(OrbitaController.Tema));
+        Assert.NotNull(m.GetCustomAttribute<AllowAnonymousAttribute>());
+        Assert.Equal("tema.css", m.GetCustomAttribute<HttpGetAttribute>()!.Template);
+        var c = Controlador();
+        var r = Assert.IsType<ContentResult>(c.Tema());
+        Assert.Equal(CacheLarga, c.Response.Headers.CacheControl.ToString());
+        Assert.StartsWith("/* Tema Órbita, copiado de est3ban129/cloudbit-jellyfin-theme@", r.Content, StringComparison.Ordinal);
+        Assert.Contains("--orb-brand", r.Content, StringComparison.Ordinal);
+        // Toda imagen del tema la sirve el plugin a su lado.
+        Assert.DoesNotContain("url(\"img/", r.Content, StringComparison.Ordinal);
+        Assert.DoesNotContain("url(\"http", r.Content, StringComparison.Ordinal);
+        foreach (var f in PaqueteWeb.Fuentes)
+        {
+            Assert.Contains("url(\"" + f + "\")", r.Content, StringComparison.Ordinal);
+        }
+    }
+
+    [Fact]
+    public void Fuente_SoloLasDelTema()
+    {
+        Assert.NotNull(Accion(nameof(OrbitaController.Fuente)).GetCustomAttribute<AllowAnonymousAttribute>());
+        var c = Controlador();
+        var r = Assert.IsType<FileContentResult>(c.Fuente("inter-latin"));
+        Assert.Equal("font/woff2", r.ContentType);
+        Assert.Equal("wOF2"u8.ToArray(), r.FileContents.Take(4).ToArray());
+        Assert.IsType<NotFoundResult>(Controlador().Fuente("../Plugin"));
+        Assert.IsType<NotFoundResult>(Controlador().Fuente("otra"));
+    }
 }

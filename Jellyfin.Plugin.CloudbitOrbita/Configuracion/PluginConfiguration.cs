@@ -31,6 +31,12 @@ public class PluginConfiguration : BasePluginConfiguration
     /// <summary>Gets or sets a value indicating whether each user's in-progress titles (films and episodes, at most 2) are included.</summary>
     public bool IncluirAMedias { get; set; } = true;
 
+    /// <summary>
+    /// Gets or sets a value indicating whether the Órbita theme is written into the web page
+    /// (before the first paint; with it, the theme no longer needs to go in Branding).
+    /// </summary>
+    public bool TemaOrbita { get; set; } = true;
+
     /// <summary>Gets or sets the excluded library ids.</summary>
     public string[] BibliotecasExcluidas { get; set; } = Array.Empty<string>();
 

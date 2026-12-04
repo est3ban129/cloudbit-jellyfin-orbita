@@ -1,0 +1,11 @@
+[
+    {
+        "guid": "13c571d2-d114-4374-8082-981892b52a92",
+        "name": "Cloudbit Orbita",
+        "overview": "Carrusel de portada con lo que sigues viendo y lo recién llegado.",
+        "description": "Añade a la portada de Jellyfin un carrusel a pantalla ancha con las series y películas que dejaste a medias y los títulos y capítulos que acaban de llegar. Cada título se puede reproducir o abrir en su ficha. Se ajusta desde el panel de Jellyfin y no toca los ficheros de jellyfin-web.",
+        "owner": "est3ban129",
+        "category": "General",
+        "versions": []
+    }
+]

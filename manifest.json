@@ -8,6 +8,14 @@
         "category": "General",
         "versions": [
             {
+                "version": "0.1.0.8",
+                "changelog": "Logo cb y colores del tema también en «Servidor no disponible»",
+                "targetAbi": "12.0.0.0",
+                "sourceUrl": "https://github.com/est3ban129/cloudbit-jellyfin-orbita/releases/download/v0.1.0.8/cloudbit-orbita_0.1.0.8.zip",
+                "checksum": "e66ba5c57805db1387fcff29fbfb0baa",
+                "timestamp": "2026-12-04T12:18:56Z"
+            },
+            {
                 "version": "0.1.0.7",
                 "changelog": "Chispas al pulsar los botones y destello dorado en las carátulas de las bibliotecas 4K",
                 "targetAbi": "12.0.0.0",

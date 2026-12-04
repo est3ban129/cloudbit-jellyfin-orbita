@@ -5,13 +5,152 @@
     <title>Cloudbit Orbita</title>
 </head>
 <body>
-    <div id="CloudbitOrbitaConfigPage" data-role="page" class="page type-interior pluginConfigurationPage">
+    <div id="CloudbitOrbitaConfigPage" data-role="page" class="page type-interior pluginConfigurationPage" data-require="emby-input,emby-button,emby-checkbox">
         <div data-role="content">
             <div class="content-primary">
-                <!-- Marcador: la Task 7 rellena esta página. -->
-                <h2>Cloudbit Orbita</h2>
+                <h2 class="sectionTitle">Cloudbit Orbita</h2>
+                <form id="CloudbitOrbitaConfigForm" novalidate>
+                    <div class="checkboxContainer checkboxContainer-withDescription">
+                        <label>
+                            <input id="coActivado" type="checkbox" is="emby-checkbox" />
+                            <span>Mostrar el carrusel en la portada</span>
+                        </label>
+                    </div>
+
+                    <div class="inputContainer">
+                        <label class="inputLabel inputLabelUnfocused" for="coTitulos">Títulos</label>
+                        <input id="coTitulos" type="number" is="emby-input" min="3" max="10" step="1" inputmode="numeric" />
+                        <div class="fieldDescription">Entre 3 y 10. Por defecto, 6.</div>
+                    </div>
+
+                    <div class="inputContainer">
+                        <label class="inputLabel inputLabelUnfocused" for="coSegundos">Segundos por título</label>
+                        <input id="coSegundos" type="number" is="emby-input" min="4" max="20" step="1" inputmode="numeric" />
+                        <div class="fieldDescription">Entre 4 y 20. Por defecto, 7.</div>
+                    </div>
+
+                    <div class="checkboxContainer checkboxContainer-withDescription">
+                        <label>
+                            <input id="coAMedias" type="checkbox" is="emby-checkbox" />
+                            <span>Incluir lo que cada usuario tiene a medias</span>
+                        </label>
+                    </div>
+
+                    <h3 class="sectionTitle">Bibliotecas que no salen nunca</h3>
+                    <div id="coBibliotecas"></div>
+                    <div id="coBibliotecasAviso" class="fieldDescription" role="status"></div>
+
+                    <div>
+                        <button is="emby-button" type="submit" class="raised button-submit block emby-button">
+                            <span>Guardar</span>
+                        </button>
+                    </div>
+                </form>
             </div>
         </div>
+
+        <script type="text/javascript">
+            (function () {
+                var GUID = '13c571d2-d114-4374-8082-981892b52a92';
+                var page = document.getElementById('CloudbitOrbitaConfigPage');
+                var contenedor = page.querySelector('#coBibliotecas');
+                var aviso = page.querySelector('#coBibliotecasAviso');
+                // Ids guardados en el servidor; los que ya no aparecen en la lista se conservan al guardar.
+                var excluidasGuardadas = [];
+                var bibliotecasCargadas = false;
+                var idsListados = [];
+
+                function acotar(valor, min, max, defecto) {
+                    var n = parseInt(valor, 10);
+                    if (isNaN(n)) { n = defecto; }
+                    return Math.min(max, Math.max(min, n));
+                }
+
+                function pintarBibliotecas(carpetas) {
+                    contenedor.textContent = '';
+                    idsListados = [];
+                    carpetas.forEach(function (c) {
+                        if (c.CollectionType !== 'movies' && c.CollectionType !== 'tvshows') { return; }
+                        idsListados.push(c.ItemId);
+                        var caja = document.createElement('div');
+                        caja.className = 'checkboxContainer';
+                        var label = document.createElement('label');
+                        var input = document.createElement('input');
+                        input.type = 'checkbox';
+                        input.setAttribute('is', 'emby-checkbox');
+                        input.className = 'coBiblioteca';
+                        input.setAttribute('data-id', c.ItemId);
+                        input.checked = excluidasGuardadas.indexOf(c.ItemId) !== -1;
+                        var texto = document.createElement('span');
+                        texto.textContent = c.Name;
+                        label.appendChild(input);
+                        label.appendChild(texto);
+                        caja.appendChild(label);
+                        contenedor.appendChild(caja);
+                    });
+                    if (!idsListados.length) {
+                        aviso.textContent = 'No hay bibliotecas de películas ni de series.';
+                    }
+                }
+
+                function cargar() {
+                    Dashboard.showLoadingMsg();
+                    aviso.textContent = '';
+                    contenedor.textContent = '';
+                    bibliotecasCargadas = false;
+                    ApiClient.getPluginConfiguration(GUID).then(function (config) {
+                        page.querySelector('#coActivado').checked = config.Activado !== false;
+                        page.querySelector('#coTitulos').value = config.Titulos;
+                        page.querySelector('#coSegundos').value = config.Segundos;
+                        page.querySelector('#coAMedias').checked = config.IncluirAMedias !== false;
+                        excluidasGuardadas = config.BibliotecasExcluidas || [];
+                        return ApiClient.getJSON(ApiClient.getUrl('Library/VirtualFolders')).then(function (carpetas) {
+                            pintarBibliotecas(carpetas || []);
+                            bibliotecasCargadas = true;
+                        }, function () {
+                            aviso.textContent = 'No se pudieron cargar las bibliotecas. Los ajustes guardados no se tocan.';
+                        });
+                    }).then(function () {
+                        Dashboard.hideLoadingMsg();
+                    }, function () {
+                        Dashboard.hideLoadingMsg();
+                    });
+                }
+
+                function guardar(e) {
+                    e.preventDefault();
+                    Dashboard.showLoadingMsg();
+                    ApiClient.getPluginConfiguration(GUID).then(function (config) {
+                        config.Activado = page.querySelector('#coActivado').checked;
+                        config.Titulos = acotar(page.querySelector('#coTitulos').value, 3, 10, 6);
+                        config.Segundos = acotar(page.querySelector('#coSegundos').value, 4, 20, 7);
+                        config.IncluirAMedias = page.querySelector('#coAMedias').checked;
+                        if (bibliotecasCargadas) {
+                            var marcadas = [];
+                            page.querySelectorAll('.coBiblioteca').forEach(function (i) {
+                                if (i.checked) { marcadas.push(i.getAttribute('data-id')); }
+                            });
+                            // Lo excluido que ya no existe en la lista se mantiene.
+                            var huerfanas = (config.BibliotecasExcluidas || []).filter(function (id) {
+                                return idsListados.indexOf(id) === -1;
+                            });
+                            config.BibliotecasExcluidas = marcadas.concat(huerfanas);
+                        }
+                        page.querySelector('#coTitulos').value = config.Titulos;
+                        page.querySelector('#coSegundos').value = config.Segundos;
+                        return ApiClient.updatePluginConfiguration(GUID, config);
+                    }).then(function (result) {
+                        Dashboard.processPluginConfigurationUpdateResult(result);
+                    }, function () {
+                        Dashboard.hideLoadingMsg();
+                    });
+                    return false;
+                }
+
+                page.addEventListener('pageshow', cargar);
+                page.querySelector('#CloudbitOrbitaConfigForm').addEventListener('submit', guardar);
+            })();
+        </script>
     </div>
 </body>
 </html>

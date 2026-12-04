@@ -202,40 +202,68 @@ html body header.MuiAppBar-root .MuiStack-root > a.MuiButton-sizeLarge .MuiButto
 @keyframes cb-orbita-vuela { to { transform: translate(var(--dx), var(--dy)) scale(0); opacity: 0; } }
 
 /* ---- destello 4K (el del chip 4K del panel) ----
-   Al pasar por una carátula de una biblioteca «4K»: el filo pasa a oro, un brillo
-   le da una vuelta y destella una estrella de cuatro puntas en la esquina.
-   ::after de .cardScalable es el filo del tema; el brillo va en ::before y la
-   estrella en el ::after de .cardContent (la carátula: absoluta y con contain:strict,
-   así queda encima de la imagen; .cardPadder también tiene contain y la imagen lo tapa). */
+   Al pasar por una carátula de una biblioteca «4K»: la carátula se ilumina en oro
+   (filo de 2 px y halo por fuera), un brillo le da vueltas al filo mientras dura el
+   hover, un reflejo cruza la imagen en diagonal y destella una estrella en la esquina.
+   - filo: ::after de .cardScalable (el del tema), en oro;
+   - halo: box-shadow de .cardScalable;
+   - brillo que gira: ::before de .cardScalable (anillo con máscara);
+   - reflejo y estrella: ::before y ::after de .cardContent (la carátula: absoluta y con
+     contain:strict, así quedan encima de la imagen; .cardPadder también tiene contain y
+     la imagen lo tapa). */
 @property --cb-oro-giro { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+.card.cb-orbita-4k .cardScalable {
+  transition: box-shadow .35s var(--cb-ease, ease), transform .35s var(--cb-ease, ease);
+}
 .card.cb-orbita-4k .cardScalable::before {
-  content: ""; position: absolute; inset: 0; z-index: 5; border-radius: inherit; padding: 2px;
-  background: conic-gradient(from var(--cb-oro-giro), transparent 0 72%, #f2cf7a 84%, #fff6d6 90%, #f2cf7a 96%, transparent 100%);
+  content: ""; position: absolute; inset: 0; z-index: 5; border-radius: inherit; padding: 3px;
+  background: conic-gradient(from var(--cb-oro-giro), transparent 0 55%, #c9952e 68%, #f2cf7a 80%, #fffbe8 88%, #f2cf7a 94%, transparent 100%);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-  opacity: 0; pointer-events: none;
+  opacity: 0; pointer-events: none; transition: opacity .3s;
+}
+.card.cb-orbita-4k .cardScalable > .cardContent::before {
+  content: ""; position: absolute; inset: 0; z-index: 5; pointer-events: none;
+  background: linear-gradient(115deg, transparent 30%, rgb(255 236 190 / 0%) 38%, rgb(255 240 200 / 55%) 50%, rgb(255 236 190 / 0%) 62%, transparent 70%);
+  background-size: 250% 100%; background-repeat: no-repeat; background-position: 130% 0;
+  mix-blend-mode: screen; opacity: 0;
 }
 .card.cb-orbita-4k .cardScalable > .cardContent::after {
-  content: ""; position: absolute; z-index: 6; top: 9px; right: 9px; width: 14px; height: 14px;
-  background: #fff6d6;
-  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
-  filter: drop-shadow(0 0 3px #ffe9a8);
+  content: ""; position: absolute; z-index: 6; top: 8px; right: 8px; width: 22px; height: 22px;
+  background: radial-gradient(circle, #fff 0 22%, #fff3c4 45%, #f2cf7a 100%);
+  clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
+  filter: drop-shadow(0 0 6px #ffe9a8);
   opacity: 0; pointer-events: none;
 }
 @media (hover: hover) and (pointer: fine) {
-  .skinBody .card.cb-orbita-4k:hover .cardScalable::after { box-shadow: inset 0 0 0 2px rgb(242 207 122 / 90%); }
-  .card.cb-orbita-4k:hover .cardScalable::before { animation: cb-orbita-oro-giro 1.6s ease-in-out both; }
-  .card.cb-orbita-4k:hover .cardScalable > .cardContent::after { animation: cb-orbita-destello .7s ease-out .15s both; }
+  .skinBody .card.cb-orbita-4k:hover .cardScalable::after { box-shadow: inset 0 0 0 2px rgb(242 207 122 / 95%); }
+  .card.cb-orbita-4k:hover .cardScalable {
+    box-shadow: 0 0 0 1px rgb(242 207 122 / 60%), 0 0 18px 2px rgb(242 191 90 / 45%), 0 10px 34px -6px rgb(242 160 46 / 40%);
+  }
+  .card.cb-orbita-4k:hover .cardScalable::before { opacity: 1; animation: cb-orbita-oro-giro 2.4s linear infinite; }
+  .card.cb-orbita-4k:hover .cardScalable > .cardContent::before { animation: cb-orbita-reflejo .9s ease-out .05s both; }
+  .card.cb-orbita-4k:hover .cardScalable > .cardContent::after {
+    animation: cb-orbita-destello .7s ease-out .2s both, cb-orbita-latido 1.8s ease-in-out .9s infinite;
+  }
 }
-@keyframes cb-orbita-oro-giro { 0% { --cb-oro-giro: 0deg; opacity: 0; } 12%, 85% { opacity: 1; } 100% { --cb-oro-giro: 360deg; opacity: 0; } }
+@keyframes cb-orbita-oro-giro { to { --cb-oro-giro: 360deg; } }
+@keyframes cb-orbita-reflejo {
+  0% { opacity: 1; background-position: 130% 0; }
+  100% { opacity: 1; background-position: -30% 0; }
+}
 @keyframes cb-orbita-destello {
-  0% { opacity: 0; transform: scale(.2) rotate(-30deg); }
-  45% { opacity: 1; transform: scale(1.35) rotate(20deg); }
-  100% { opacity: .9; transform: scale(.8) rotate(45deg); }
+  0% { opacity: 0; transform: scale(.2) rotate(-40deg); }
+  50% { opacity: 1; transform: scale(1.5) rotate(25deg); }
+  100% { opacity: 1; transform: scale(1) rotate(45deg); }
+}
+@keyframes cb-orbita-latido {
+  0%, 100% { opacity: 1; transform: scale(1) rotate(45deg); }
+  50% { opacity: .75; transform: scale(.82) rotate(45deg); }
 }
 @media (prefers-reduced-motion: reduce) {
   .cb-orbita-chispa { display: none; }
-  .card.cb-orbita-4k:hover .cardScalable::before { animation: none; }
-  .card.cb-orbita-4k:hover .cardScalable > .cardContent::after { animation: none; opacity: .9; }
+  .card.cb-orbita-4k:hover .cardScalable::before { animation: none; --cb-oro-giro: 200deg; }
+  .card.cb-orbita-4k:hover .cardScalable > .cardContent::before { animation: none; }
+  .card.cb-orbita-4k:hover .cardScalable > .cardContent::after { animation: none; opacity: 1; transform: rotate(45deg); }
 }

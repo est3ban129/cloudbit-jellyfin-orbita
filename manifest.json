@@ -8,6 +8,14 @@
         "category": "General",
         "versions": [
             {
+                "version": "0.1.0.13",
+                "changelog": "Las flechas de los carruseles ya no pisan la primera carátula",
+                "targetAbi": "12.0.0.0",
+                "sourceUrl": "https://github.com/est3ban129/cloudbit-jellyfin-orbita/releases/download/v0.1.0.13/cloudbit-orbita_0.1.0.13.zip",
+                "checksum": "051b648494a29124df1f9b7d02a612ac",
+                "timestamp": "2026-12-04T12:39:03Z"
+            },
+            {
                 "version": "0.1.0.12",
                 "changelog": "Brillo de las carátulas 4K como el de las tarjetas de biblioteca",
                 "targetAbi": "12.0.0.0",

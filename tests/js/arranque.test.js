@@ -4,7 +4,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-const CODIGO = fs.readFileSync(path.join(__dirname, '../../Jellyfin.Plugin.CloudbitOrbita/Web/arranque.js'), 'utf8');
+const WEB = path.join(__dirname, '../../Jellyfin.Plugin.CloudbitOrbita/Web');
+const CODIGO = fs.readFileSync(path.join(WEB, 'arranque.js'), 'utf8');
+const VENTANA = fs.readFileSync(path.join(WEB, 'ventana.js'), 'utf8');
 const esperar = () => new Promise((r) => setImmediate(r));
 
 function clases(lista = []) {
@@ -13,13 +15,14 @@ function clases(lista = []) {
 }
 
 // Entorno de navegador mínimo, con carrusel y datos falsos.
-function entorno({ apiClient = true, tv = false, ajustes = { Activado: true, Segundos: 9 }, cargar = null } = {}) {
+function entorno({ apiClient = true, tv = false, ajustes = { Activado: true, Segundos: 9 }, cargar = null,
+  conVentana = true, script = 'https://jf.test/base/CloudbitOrbita/orbita.js?v=0.1.0.0' } = {}) {
   const oyentes = [];
   const montajes = [];
   let desmontes = 0;
   const head = { hijos: [], appendChild(n) { this.hijos.push(n); } };
   const document = {
-    currentScript: { src: 'https://jf.test/base/CloudbitOrbita/orbita.js?v=0.1.0.0' },
+    currentScript: script ? { src: script } : null,
     documentElement: { classList: clases(tv ? ['layout-tv'] : []) },
     head,
     addEventListener: (t, f, cap) => oyentes.push({ t, f, cap }),
@@ -47,6 +50,7 @@ function entorno({ apiClient = true, tv = false, ajustes = { Activado: true, Seg
     };
   }
   const ctx = vm.createContext({ window, document, setTimeout, clearTimeout, Promise, URLSearchParams });
+  if (conVentana) vm.runInContext(VENTANA, ctx);
   vm.runInContext(CODIGO, ctx);
   return { window, document, oyentes, montajes, desmontes: () => desmontes };
 }
@@ -75,8 +79,60 @@ test('define_el_plugin_de_ventana_al_cargar', async () => {
   assert.equal(p.id, 'cloudbitorbita');
   assert.equal(p.type, 'cloudbit');
   assert.equal(p.priority, 0);
-  assert.equal(window.CloudbitOrbitaLib.arranque.deps.playbackManager, pm);
-  assert.equal(window.CloudbitOrbitaLib.arranque.deps.appRouter, ar);
+  assert.equal(window.CloudbitOrbitaLib.deps.playbackManager, pm);
+  assert.equal(window.CloudbitOrbitaLib.deps.appRouter, ar);
+});
+
+test('ventana_es_es5_y_va_sola', async () => {
+  // Nada de sintaxis posterior a ES5: si el resto del paquete no se entiende, esta sí.
+  const sinComentarios = VENTANA.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
+  for (const re of [/=>/, /\bclass\b/, /\basync\b/, /\bawait\b/, /\blet\b/, /\bconst\b/, /`/, /\.\.\./]) {
+    assert.ok(!re.test(sinComentarios), 'ventana.js usa ' + re);
+  }
+  const window = {};
+  const ctx = vm.createContext({ window, Promise });
+  vm.runInContext(VENTANA, ctx);
+  assert.equal(typeof window.CloudbitOrbita, 'function');
+  const Clase = await window.CloudbitOrbita();
+  const p = new Clase();
+  assert.equal(p.id, 'cloudbitorbita');
+  assert.deepEqual({ ...window.CloudbitOrbitaLib.deps }, { playbackManager: null, appRouter: null });
+});
+
+test('ventana_conserva_la_lib_existente_y_no_lanza_sin_window', () => {
+  const window = { CloudbitOrbitaLib: { seleccion: 1 } };
+  vm.runInContext(VENTANA, vm.createContext({ window, Promise }));
+  assert.equal(window.CloudbitOrbitaLib.seleccion, 1);
+  assert.doesNotThrow(() => vm.runInContext(VENTANA, vm.createContext({})));
+});
+
+test('arranque_sin_ventana_no_lanza_y_abre_la_ficha', () => {
+  const env = entorno({ conVentana: false });
+  assert.equal(env.window.CloudbitOrbita, undefined);
+  env.window.CloudbitOrbitaLib.arranque.reproducir({ idFicha: 'f1', reproducir: { id: 'e1', ticks: 0 } });
+  assert.equal(env.window.location.hash, '#/details?id=f1&serverId=s1');
+});
+
+test('css_al_cargar_el_script_una_sola_vez', async () => {
+  const env = entorno();
+  assert.equal(env.document.head.hijos.length, 1);
+  assert.equal(env.document.head.hijos[0].rel, 'stylesheet');
+  assert.equal(env.document.head.hijos[0].href, 'https://jf.test/base/CloudbitOrbita/orbita.css?v=0.1.0.0');
+  env.oyentes[0].f({ target: vistaInicio().vista });
+  await esperar(); await esperar(); await esperar();
+  assert.equal(env.montajes.length, 1);
+  assert.equal(env.document.head.hijos.length, 1);
+});
+
+test('css_sin_url_del_script_se_pone_al_montar_con_apiclient', async () => {
+  // Al cargar no hay ni URL del script ni ApiClient (index.html lo carga antes que la web).
+  const env = entorno({ script: null, apiClient: false });
+  assert.equal(env.document.head.hijos.length, 0);
+  env.window.ApiClient = entorno().window.ApiClient;
+  env.oyentes[0].f({ target: vistaInicio().vista });
+  await esperar(); await esperar(); await esperar();
+  assert.equal(env.document.head.hijos.length, 1);
+  assert.equal(env.document.head.hijos[0].href, 'https://jf.test/base/CloudbitOrbita/orbita.css');
 });
 
 test('escucha_viewshow_al_cargar_en_captura', () => {
@@ -110,7 +166,7 @@ test('desactivado_no_monta', async () => {
   env.oyentes[0].f({ target: vistaInicio().vista });
   await esperar(); await esperar(); await esperar();
   assert.equal(env.montajes.length, 0);
-  assert.equal(env.document.head.hijos.length, 0);
+  assert.equal(env.document.head.hijos.length, 1);
 });
 
 test('otra_vista_desmonta', () => {
@@ -164,7 +220,7 @@ test('carrera_de_navegacion_no_monta', async () => {
   resolver([{ id: 'x', idFicha: 'x' }]);
   await esperar(); await esperar(); await esperar();
   assert.equal(env.montajes.length, 0);
-  assert.equal(env.document.head.hijos.length, 0);
+  assert.equal(env.document.head.hijos.length, 1);
 });
 
 test('play_rechazado_no_abre_la_ficha_y_showItem_rechazado_cae_al_hash', async () => {
@@ -182,4 +238,26 @@ test('play_rechazado_no_abre_la_ficha_y_showItem_rechazado_cae_al_hash', async (
   await esperar();
   assert.deepEqual(fichas, ['f2']);
   assert.equal(env.window.location.hash, '#/details?id=f2&serverId=s1');
+});
+
+// El paquete tal cual lo monta PaqueteWeb (mismo orden y separador).
+const ORDEN = ['ventana.js', 'seleccion.js', 'datos.js', 'carrusel.js', 'arranque.js'];
+const paquete = (trozos) => trozos.map((t) => '/* x */\n' + t).join('\n;\n') + '\n';
+
+test('paquete_completo_define_todo', () => {
+  const env = entorno({ conVentana: false });
+  const window = { document: env.document, location: { hash: '' } };
+  const ctx = vm.createContext({ window, document: env.document, setTimeout, clearTimeout, Promise, URLSearchParams, Intl, Date, Math });
+  vm.runInContext(paquete(ORDEN.map((f) => fs.readFileSync(path.join(WEB, f), 'utf8'))), ctx);
+  assert.equal(typeof window.CloudbitOrbita, 'function');
+  for (const k of ['seleccion', 'datos', 'carrusel', 'arranque', 'deps']) assert.ok(window.CloudbitOrbitaLib[k], k);
+});
+
+test('paquete_con_un_fallo_al_cargar_sigue_teniendo_plugin_de_ventana', async () => {
+  const window = {};
+  const ctx = vm.createContext({ window, Promise });
+  assert.throws(() => vm.runInContext(paquete([VENTANA, 'throw new Error("seleccion rota");', CODIGO]), ctx));
+  assert.equal(typeof window.CloudbitOrbita, 'function');
+  const Clase = await window.CloudbitOrbita();
+  assert.equal(new Clase({}).name, 'Cloudbit Órbita');
 });

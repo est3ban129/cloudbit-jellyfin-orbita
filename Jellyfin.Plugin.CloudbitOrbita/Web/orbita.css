@@ -154,6 +154,9 @@
   .cb-orbita__texto { bottom: 52px; }
   .cb-orbita__logo { max-height: 84px; }
   .cb-orbita__rayas { bottom: 16px; }
+  /* Botones más compactos. */
+  .cb-orbita__botones { gap: 8px; }
+  .cb-orbita__btn { padding: 8px 14px; font-size: 13.5px; }
 }
 
 /* ---- sin movimiento ---- */

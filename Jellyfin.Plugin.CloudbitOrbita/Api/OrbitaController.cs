@@ -23,7 +23,7 @@ public class OrbitaController : ControllerBase
     // Los nombres tal cual se declaran (PascalCase): Jellyfin usa camelCase por defecto.
     private static readonly JsonSerializerOptions NombresTalCual = new() { PropertyNamingPolicy = null };
 
-    /// <summary>Gets the carousel script (the four JS files in order).</summary>
+    /// <summary>Gets the carousel script (the JS files in order).</summary>
     /// <returns>El JS.</returns>
     [HttpGet("orbita.js")]
     [AllowAnonymous]

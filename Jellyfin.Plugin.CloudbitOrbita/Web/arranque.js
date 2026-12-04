@@ -1,15 +1,16 @@
-// Arranque en jellyfin-web: plugin de ventana «CloudbitOrbita» y montaje en Inicio.
+// Arranque en jellyfin-web: hoja de estilos y montaje en Inicio.
 // Se ejecuta al cargar index.html (sin defer), antes que los bundles de la web.
-// El escuchador de viewshow se pone YA, no en el constructor: el carrusel funciona
-// aunque jellyfin-web nunca instancie el plugin de ventana (entonces «Reproducir»
-// abre la ficha). Nunca escribe en la página fuera de su nodo y de su <link>.
+// El plugin de ventana «CloudbitOrbita» lo define ventana.js (primero del paquete)
+// y deja playbackManager/appRouter en window.CloudbitOrbitaLib.deps. El escuchador
+// de viewshow se pone YA: el carrusel funciona aunque jellyfin-web nunca instancie
+// el plugin de ventana (entonces «Reproducir» abre la ficha). Nunca escribe en la
+// página fuera de su nodo y de su <link>.
 (function () {
   'use strict';
   if (typeof window === 'undefined' || typeof document === 'undefined') return;
 
   var ESPERA_MS = 10000;
   var ID_CSS = 'cb-orbita-css';
-  var deps = { playbackManager: null, appRouter: null };
   var generacion = 0;
   var espera = null;
 
@@ -22,17 +23,10 @@
 
   function lib() { return window.CloudbitOrbitaLib || {}; }
 
-  window.CloudbitOrbita = async () => class {
-    constructor(d) {
-      this.name = 'Cloudbit Órbita';
-      this.id = 'cloudbitorbita';
-      this.type = 'cloudbit';
-      this.priority = 0;
-      d = d || {};
-      deps.playbackManager = d.playbackManager || null;
-      deps.appRouter = d.appRouter || null;
-    }
-  };
+  // Las deja ventana.js; si no llegó a ejecutarse, se crean vacías.
+  window.CloudbitOrbitaLib = window.CloudbitOrbitaLib || {};
+  if (!window.CloudbitOrbitaLib.deps) window.CloudbitOrbitaLib.deps = { playbackManager: null, appRouter: null };
+  function deps() { return lib().deps || {}; }
 
   function esInicio(v) {
     return !!(v && v.classList && (v.id === 'indexPage' || v.classList.contains('homePage')));
@@ -76,12 +70,18 @@
 
   function cargarCss() {
     if (document.getElementById(ID_CSS)) return;
+    var href = urlCss || (window.ApiClient ? window.ApiClient.getUrl('CloudbitOrbita/orbita.css') : null);
+    if (!href || !document.head) return;
     var l = document.createElement('link');
     l.id = ID_CSS;
     l.rel = 'stylesheet';
-    l.href = urlCss || window.ApiClient.getUrl('CloudbitOrbita/orbita.css');
+    l.href = href;
     document.head.appendChild(l);
   }
+
+  // Ya al cargar, para que el primer pintado nunca salga sin estilo. Sin URL del
+  // script (y aún sin ApiClient) se pone al montar.
+  try { cargarCss(); } catch (e) { /* al montar */ }
 
   function imagen(id, tipo) {
     var ruta = 'Items/' + encodeURIComponent(id) + '/Images/';
@@ -94,7 +94,7 @@
     var ac = window.ApiClient;
     var sid = ac && ac.serverId ? ac.serverId() : '';
     var hash = '#/details?id=' + encodeURIComponent(d.idFicha) + '&serverId=' + encodeURIComponent(sid);
-    var ar = deps.appRouter;
+    var ar = deps().appRouter;
     if (ar && typeof ar.showItem === 'function') {
       try {
         var p = ar.showItem(d.idFicha, sid);
@@ -107,7 +107,7 @@
 
   function reproducir(d) {
     var r = d && d.reproducir;
-    var pm = deps.playbackManager;
+    var pm = deps().playbackManager;
     if (r && pm && typeof pm.play === 'function') {
       try {
         var p = pm.play({ ids: [r.id], startPositionTicks: r.ticks || 0, serverId: window.ApiClient.serverId() });
@@ -170,6 +170,5 @@
 
   document.addEventListener('viewshow', alMostrar, true);
 
-  window.CloudbitOrbitaLib = window.CloudbitOrbitaLib || {};
-  window.CloudbitOrbitaLib.arranque = { alMostrar: alMostrar, reproducir: reproducir, abrirFicha: abrirFicha, deps: deps };
+  window.CloudbitOrbitaLib.arranque = { alMostrar: alMostrar, reproducir: reproducir, abrirFicha: abrirFicha };
 })();

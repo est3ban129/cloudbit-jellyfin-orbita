@@ -55,22 +55,28 @@ public class ControllerTests
     {
         var js = PaqueteWeb.ConstruirJs(typeof(Plugin).Assembly);
         var marcas = PaqueteWeb.OrdenJs.Select(f => js.IndexOf("/* " + f + " */", StringComparison.Ordinal)).ToArray();
-        Assert.Equal(new[] { "seleccion.js", "datos.js", "carrusel.js", "arranque.js" }, PaqueteWeb.OrdenJs);
+        Assert.Equal(new[] { "ventana.js", "seleccion.js", "datos.js", "carrusel.js", "arranque.js" }, PaqueteWeb.OrdenJs);
         Assert.All(marcas, i => Assert.True(i >= 0));
         Assert.True(marcas.SequenceEqual(marcas.OrderBy(i => i)), "orden: " + string.Join(",", marcas));
 
         // El contenido real de cada fichero está, y en el mismo orden.
+        // El plugin de ventana va el primero: existe aunque lo de después no se entienda.
         var trozos = new[]
         {
+            "window.CloudbitOrbita = function",
             "window.CloudbitOrbitaLib.seleccion = api",
             "window.CloudbitOrbitaLib.datos = lib",
             "window.CloudbitOrbitaLib.carrusel",
-            "window.CloudbitOrbita =",
+            "window.CloudbitOrbitaLib.arranque =",
         };
         var pos = trozos.Select(t => js.IndexOf(t, StringComparison.Ordinal)).ToArray();
         Assert.All(pos, i => Assert.True(i >= 0));
         Assert.True(pos.SequenceEqual(pos.OrderBy(i => i)));
         Assert.Contains("\n;\n", js, StringComparison.Ordinal);
+        Assert.StartsWith("/* ventana.js */", js, StringComparison.Ordinal);
+
+        // La sintaxis ES2017 del plugin de ventana viejo ya no está en el paquete.
+        Assert.DoesNotContain("async () => class", js, StringComparison.Ordinal);
     }
 
     [Fact]

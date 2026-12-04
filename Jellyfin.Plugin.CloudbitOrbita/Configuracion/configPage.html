@@ -39,6 +39,7 @@
                     <h3 class="sectionTitle">Bibliotecas que no salen nunca</h3>
                     <div id="coBibliotecas"></div>
                     <div id="coBibliotecasAviso" class="fieldDescription" role="status"></div>
+                    <div id="coMensaje" class="fieldDescription" role="status"></div>
 
                     <div>
                         <button is="emby-button" type="submit" class="raised button-submit block emby-button">
@@ -58,6 +59,8 @@
                 // Ids guardados en el servidor; los que ya no aparecen en la lista se conservan al guardar.
                 var excluidasGuardadas = [];
                 var bibliotecasCargadas = false;
+                var configCargada = false;
+                var mensaje = page.querySelector('#coMensaje');
                 var idsListados = [];
 
                 function acotar(valor, min, max, defecto) {
@@ -75,9 +78,8 @@
                         var caja = document.createElement('div');
                         caja.className = 'checkboxContainer';
                         var label = document.createElement('label');
-                        var input = document.createElement('input');
+                        var input = document.createElement('input', { is: 'emby-checkbox' });
                         input.type = 'checkbox';
-                        input.setAttribute('is', 'emby-checkbox');
                         input.className = 'coBiblioteca';
                         input.setAttribute('data-id', c.ItemId);
                         input.checked = excluidasGuardadas.indexOf(c.ItemId) !== -1;
@@ -98,12 +100,15 @@
                     aviso.textContent = '';
                     contenedor.textContent = '';
                     bibliotecasCargadas = false;
+                    configCargada = false;
+                    mensaje.textContent = '';
                     ApiClient.getPluginConfiguration(GUID).then(function (config) {
                         page.querySelector('#coActivado').checked = config.Activado !== false;
                         page.querySelector('#coTitulos').value = config.Titulos;
                         page.querySelector('#coSegundos').value = config.Segundos;
                         page.querySelector('#coAMedias').checked = config.IncluirAMedias !== false;
                         excluidasGuardadas = config.BibliotecasExcluidas || [];
+                        configCargada = true;
                         return ApiClient.getJSON(ApiClient.getUrl('Library/VirtualFolders')).then(function (carpetas) {
                             pintarBibliotecas(carpetas || []);
                             bibliotecasCargadas = true;
@@ -114,11 +119,16 @@
                         Dashboard.hideLoadingMsg();
                     }, function () {
                         Dashboard.hideLoadingMsg();
+                        if (!configCargada) {
+                            mensaje.textContent = 'No se pudieron cargar los ajustes. Recarga la página.';
+                        }
                     });
                 }
 
                 function guardar(e) {
                     e.preventDefault();
+                    if (!configCargada) { return false; }
+                    mensaje.textContent = '';
                     Dashboard.showLoadingMsg();
                     ApiClient.getPluginConfiguration(GUID).then(function (config) {
                         config.Activado = page.querySelector('#coActivado').checked;
@@ -143,6 +153,11 @@
                         Dashboard.processPluginConfigurationUpdateResult(result);
                     }, function () {
                         Dashboard.hideLoadingMsg();
+                        if (typeof Dashboard.alert === 'function') {
+                            Dashboard.alert('No se pudo guardar.');
+                        } else {
+                            mensaje.textContent = 'No se pudo guardar.';
+                        }
                     });
                     return false;
                 }

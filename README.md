@@ -33,14 +33,16 @@ Panel de control → Plugins → Cloudbit Orbita:
 
 ## Dónde se ve
 
-Solo en los clientes que ejecutan jellyfin-web: el navegador, la aplicación de
-escritorio y las de Android que usan la interfaz web. No aparece en Tizen,
-Android TV, Swiftfin, Infuse, Findroid ni Roku.
+Funciona donde se ejecuta la interfaz de jellyfin-web: el navegador, la
+aplicación de escritorio y la aplicación de Android en el móvil. Los clientes
+que no usan jellyfin-web (por ejemplo Tizen, Android TV, Swiftfin, Infuse,
+Findroid o Roku) no lo muestran.
 
 ## Qué hace y qué no
 
 - No escribe nada en los ficheros de jellyfin-web: el script se añade al vuelo
-  en la respuesta de `index.html`, y si algo falla se sirve la respuesta
+  en la respuesta de `index.html`, y su entrada en `config.json` también se
+  añade al vuelo. Si algo falla se sirve la respuesta
   original de Jellyfin sin carrusel.
 - No llama a ningún servicio externo: todo sale de tu propio servidor.
 

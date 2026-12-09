@@ -8,6 +8,14 @@
         "category": "General",
         "versions": [
             {
+                "version": "0.1.0.15",
+                "changelog": "El botón de reproducir de cada episodio, centrado en su miniatura",
+                "targetAbi": "12.0.0.0",
+                "sourceUrl": "https://github.com/est3ban129/cloudbit-jellyfin-orbita/releases/download/v0.1.0.15/cloudbit-orbita_0.1.0.15.zip",
+                "checksum": "9e65205ec7ce6c8fa4572e71c23f80b8",
+                "timestamp": "2026-12-09T10:31:02Z"
+            },
+            {
                 "version": "0.1.0.14",
                 "changelog": "Las flechas de los carruseles ya no pisan la primera carátula",
                 "targetAbi": "12.0.0.0",

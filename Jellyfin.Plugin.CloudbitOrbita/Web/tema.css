@@ -1,4 +1,4 @@
-/* Tema Órbita, copiado de est3ban129/cloudbit-jellyfin-theme@bb0d101f75c89849e2956b1d4dd243f5efaacbca.
+/* Tema Órbita, copiado de est3ban129/cloudbit-jellyfin-theme@ebfed1e3e793545961d0320da465d02b82dc86af.
    No se edita aquí: se cambia en ese repo y se trae con scripts/traer-tema.sh. */
 /* Órbita · Cloudbit para Jellyfin Web
    Mismos tokens que el panel (frontend/src/index.css): fondo azul noche,
@@ -1111,7 +1111,7 @@ body:has(.itemDetailPage:not(.hide)) .backgroundContainer.withBackdrop::after {
   width: 2.5rem;
   height: 2.5rem;
   padding: 0;
-  margin: 0;
+  margin: auto; /* la miniatura es un flex sin centrar: con margin 0 se pegaba a la izquierda */
   border-radius: 50%;
   background: var(--orb-glass);
   border: 1px solid rgb(255 255 255 / 16%);
